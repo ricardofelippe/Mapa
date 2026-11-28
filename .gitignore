@@ -6,3 +6,12 @@
 testeUFPODER.xlsx
 OUTSOURCING.xlsx
 2024_09_ArCondicionado.xlsx
+
+# Credenciais e configurações locais (nunca versionar)
+.env
+.env.*
+!.env.example
+
+# Temporários Python
+__pycache__/
+*.py[cod]

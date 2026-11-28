@@ -1,33 +1,29 @@
 """
-Diagnóstico controlado da API pública de consulta de Atas do PNCP.
+Diagnóstico estatístico de uma amostra de até 20 atas da API pública do PNCP.
 
-Exemplos:
-    python testar_consulta_atas.py --data-inicial 20261127 --data-final 20261127
-    python testar_consulta_atas.py --data-inicial 20261127 --data-final 20261127 --pagina 2
+A API pode devolver até 500 registros por página. Este script solicita uma única
+página e analisa somente os primeiros N registros (padrão: 20), sem salvar dados.
 
-Mostra estrutura, tipos, campos vazios e uma amostra limitada dos valores.
-Não utiliza credenciais, não grava arquivos e não imprime a resposta integral.
+Exemplo:
+    py testar_consulta_atas.py --data-inicial 20261127 --data-final 20261127
+    py testar_consulta_atas.py --data-inicial 20261127 --data-final 20261127 --amostra 20
+
+Não utiliza credenciais e não imprime objetos completos nem dados pessoais de usuários.
 """
 from __future__ import annotations
 
 import argparse
 import json
 import sys
+import time
+from collections import Counter
 from datetime import datetime
 from typing import Any
 
 import requests
 
-BASE_URL = "https://pncp.gov.br/api/consulta"
-ENDPOINT = f"{BASE_URL}/v1/atas"
-MAX_VALUE_LENGTH = 180
-
-CAMPOS_DE_INTERESSE = (
-    "numeroControlePNCPAta",
-    "numeroAtaRegistroPreco",
-    "anoAta",
-    "numeroControlePNCPCompra",
-    "cancelado",
+ENDPOINT = "https://pncp.gov.br/api/consulta/v1/atas"
+CAMPOS_DATA = (
     "dataCancelamento",
     "dataAssinatura",
     "vigenciaInicio",
@@ -36,17 +32,25 @@ CAMPOS_DE_INTERESSE = (
     "dataInclusao",
     "dataAtualizacao",
     "dataAtualizacaoGlobal",
+)
+CAMPOS_IMPORTANTES = (
+    "numeroControlePNCPAta",
+    "numeroAtaRegistroPreco",
+    "anoAta",
+    "numeroControlePNCPCompra",
+    "cancelado",
+    "dataAssinatura",
+    "vigenciaInicio",
+    "vigenciaFim",
+    "dataAtualizacaoGlobal",
     "possibilidadeAdesao",
-    "objetoContratacao",
     "cnpjOrgao",
     "nomeOrgao",
-    "cnpjOrgaoSubrogado",
-    "nomeOrgaoSubrogado",
-    "codigoUnidadeOrgao",
-    "nomeUnidadeOrgao",
-    "codigoUnidadeOrgaoSubrogado",
-    "nomeUnidadeOrgaoSubrogado",
+    "objetoContratacao",
 )
+ANO_MAXIMO_PLAUSIVEL = 2100
+TENTATIVAS = 3
+TIMEOUT = (15, 75)
 
 
 def validar_data(valor: str) -> str:
@@ -59,179 +63,216 @@ def validar_data(valor: str) -> str:
     return valor
 
 
-def resumir_valor(valor: Any) -> str:
-    if valor is None:
-        return "null"
-    if isinstance(valor, (dict, list)):
-        texto = json.dumps(valor, ensure_ascii=False, separators=(",", ":"))
-    else:
-        texto = repr(valor)
-    if len(texto) > MAX_VALUE_LENGTH:
-        texto = texto[:MAX_VALUE_LENGTH] + "... [truncado]"
-    return texto
+def requisitar(parametros: dict[str, Any]) -> requests.Response:
+    ultimo_erro: Exception | None = None
+    for tentativa in range(1, TENTATIVAS + 1):
+        try:
+            resposta = requests.get(
+                ENDPOINT,
+                params=parametros,
+                headers={"Accept": "application/json"},
+                timeout=TIMEOUT,
+            )
+            resposta.raise_for_status()
+            return resposta
+        except (requests.Timeout, requests.ConnectionError) as exc:
+            ultimo_erro = exc
+            if tentativa == TENTATIVAS:
+                break
+            espera = 2 ** tentativa
+            print(
+                f"Falha temporária ({type(exc).__name__}); "
+                f"nova tentativa em {espera}s ({tentativa + 1}/{TENTATIVAS})."
+            )
+            time.sleep(espera)
+        except requests.HTTPError:
+            raise
+    assert ultimo_erro is not None
+    raise ultimo_erro
 
 
-def tipo_valor(valor: Any) -> str:
-    if valor is None:
-        return "null"
-    if isinstance(valor, bool):
-        return "bool"
-    if isinstance(valor, dict):
-        return "objeto"
-    if isinstance(valor, list):
-        return "lista"
-    if isinstance(valor, int):
-        return "int"
-    if isinstance(valor, float):
-        return "float"
-    if isinstance(valor, str):
-        return "string"
-    return type(valor).__name__
+def data_parse(valor: Any) -> datetime | None:
+    if not isinstance(valor, str) or not valor.strip():
+        return None
+    try:
+        return datetime.strptime(valor[:10], "%Y-%m-%d")
+    except ValueError:
+        return None
 
 
-def resumir_registro(registro: dict[str, Any]) -> None:
-    print("\nAmostra dos valores do primeiro registro:")
-    campos = list(CAMPOS_DE_INTERESSE)
-    campos.extend(c for c in registro.keys() if c not in campos)
-
-    for campo in campos:
-        if campo not in registro:
-            continue
-        valor = registro[campo]
-        print(f"  {campo} [{tipo_valor(valor)}] = {resumir_valor(valor)}")
-
-    ausentes = [campo for campo in CAMPOS_DE_INTERESSE if campo not in registro]
-    if ausentes:
-        print("\nCampos de interesse ausentes no primeiro registro:")
-        for campo in ausentes:
-            print(f"  - {campo}")
-
-    nulos = [campo for campo, valor in registro.items() if valor is None]
-    vazios = [
-        campo for campo, valor in registro.items()
-        if isinstance(valor, str) and not valor.strip()
-    ]
-    listas_vazias = [
-        campo for campo, valor in registro.items()
-        if isinstance(valor, (list, dict)) and len(valor) == 0
-    ]
-
-    print("\nQualidade dos campos no primeiro registro:")
-    print(f"  Campos totais: {len(registro)}")
-    print(f"  Campos null: {len(nulos)}")
-    print(f"  Strings vazias: {len(vazios)}")
-    print(f"  Listas/objetos vazios: {len(listas_vazias)}")
-    if nulos:
-        print("  null: " + ", ".join(nulos))
-    if vazios:
-        print("  strings vazias: " + ", ".join(vazios))
-    if listas_vazias:
-        print("  estruturas vazias: " + ", ".join(listas_vazias))
+def campo_resumo(registros: list[dict[str, Any]], campo: str) -> tuple[int, int]:
+    nulos = sum(r.get(campo) is None for r in registros)
+    vazios = sum(
+        isinstance(r.get(campo), str) and not r[campo].strip()
+        for r in registros
+    )
+    return nulos, vazios
 
 
-def resumir_resposta(payload: Any) -> int:
-    if not isinstance(payload, dict):
-        print(f"ERRO: esperava objeto JSON; recebi {type(payload).__name__}.")
-        return 2
-
-    print("\nChaves de nível superior:")
-    for chave in payload:
-        print(f"  - {chave}")
-
-    registros = payload.get("data")
-    if not isinstance(registros, list):
-        print("\nERRO: a chave 'data' está ausente ou não contém uma lista.")
-        print("Amostra limitada da resposta:")
-        print(json.dumps(payload, ensure_ascii=False)[:1500])
-        return 2
-
-    print(f"\nRegistros recebidos nesta página: {len(registros)}")
-    for campo in ("totalRegistros", "totalPaginas", "numeroPagina", "paginasRestantes", "empty"):
-        if campo in payload:
-            print(f"{campo}: {payload[campo]}")
-
-    if not registros:
-        print("\nA consulta não retornou registros para o intervalo informado.")
+def analisar(registros: list[Any]) -> int:
+    validos = [r for r in registros if isinstance(r, dict)]
+    if not validos:
+        print("A amostra não contém registros em formato de objeto.")
         return 0
 
-    primeiro = registros[0]
-    if not isinstance(primeiro, dict):
-        print(f"\nERRO: primeiro elemento não é objeto: {type(primeiro).__name__}.")
-        return 2
+    amostra = validos[:]
+    print(f"\nRegistros analisados: {len(amostra)}")
 
-    resumir_registro(primeiro)
+    campos = sorted({campo for r in amostra for campo in r})
+    print(f"Quantidade de campos distintos encontrados: {len(campos)}")
+    print("\nCompletude dos campos mais relevantes:")
+    for campo in CAMPOS_IMPORTANTES:
+        if not any(campo in r for r in amostra):
+            print(f"  {campo}: AUSENTE em todos os registros")
+            continue
+        nulos, vazios = campo_resumo(amostra, campo)
+        ausentes = sum(campo not in r for r in amostra)
+        preenchidos = len(amostra) - nulos - vazios - ausentes
+        print(
+            f"  {campo}: preenchidos={preenchidos}, null={nulos}, "
+            f"vazios={vazios}, ausentes={ausentes}"
+        )
 
-    # Verifica se a página contém identificadores repetidos, sem imprimir registros.
-    identificadores = [
-        item.get("numeroControlePNCPAta")
-        for item in registros
-        if isinstance(item, dict) and item.get("numeroControlePNCPAta")
+    print("\nDatas: formato inválido ou ano acima do limite de triagem")
+    anomalias_data = []
+    datas_validas_por_campo: dict[str, int] = {}
+    for campo in CAMPOS_DATA:
+        validas = 0
+        for indice, registro in enumerate(amostra, start=1):
+            valor = registro.get(campo)
+            if valor is None or valor == "":
+                continue
+            parsed = data_parse(valor)
+            if parsed is None:
+                anomalias_data.append((indice, campo, "formato inválido"))
+            else:
+                validas += 1
+                if parsed.year > ANO_MAXIMO_PLAUSIVEL:
+                    anomalias_data.append((indice, campo, f"ano {parsed.year}"))
+        datas_validas_por_campo[campo] = validas
+    for campo, total in datas_validas_por_campo.items():
+        print(f"  {campo}: {total} datas interpretáveis")
+    print(f"  Anomalias de data encontradas: {len(anomalias_data)}")
+    for indice, campo, motivo in anomalias_data[:10]:
+        print(f"    registro {indice}: {campo} — {motivo}")
+
+    cancelamentos = Counter(str(r.get("cancelado")) for r in amostra)
+    adesao = Counter(
+        "null" if r.get("possibilidadeAdesao") is None
+        else str(r.get("possibilidadeAdesao"))
+        for r in amostra
+    )
+    orgaos = {
+        str(r.get("cnpjOrgao"))
+        for r in amostra
+        if r.get("cnpjOrgao") not in (None, "")
+    }
+    nomes_orgaos = {
+        str(r.get("nomeOrgao"))
+        for r in amostra
+        if r.get("nomeOrgao") not in (None, "")
+    }
+
+    ids = [
+        r.get("numeroControlePNCPAta")
+        for r in amostra
+        if r.get("numeroControlePNCPAta") not in (None, "")
     ]
-    repetidos = len(identificadores) - len(set(identificadores))
-    print("\nVerificação simples da página:")
-    print(f"  Identificadores numeroControlePNCPAta encontrados: {len(identificadores)}")
-    print(f"  Identificadores repetidos nesta página: {repetidos}")
+    repetidos = len(ids) - len(set(ids))
 
+    print("\nDistribuições observadas na amostra:")
+    print(f"  cancelado: {dict(cancelamentos)}")
+    print(f"  possibilidadeAdesao: {dict(adesao)}")
+    print(f"  CNPJs de órgãos distintos: {len(orgaos)}")
+    print(f"  Nomes de órgãos distintos: {len(nomes_orgaos)}")
+    print(f"  Identificadores de ata preenchidos: {len(ids)}")
+    print(f"  Identificadores de ata repetidos na amostra: {repetidos}")
+
+    print("\nExemplos limitados para conferência:")
+    for indice, registro in enumerate(amostra[:3], start=1):
+        print(f"  Registro {indice}:")
+        for campo in (
+            "numeroControlePNCPAta",
+            "numeroAtaRegistroPreco",
+            "vigenciaInicio",
+            "vigenciaFim",
+            "dataAtualizacaoGlobal",
+            "cancelado",
+            "possibilidadeAdesao",
+            "cnpjOrgao",
+            "nomeOrgao",
+        ):
+            if campo in registro:
+                valor = registro[campo]
+                texto = json.dumps(valor, ensure_ascii=False)
+                if len(texto) > 120:
+                    texto = texto[:120] + "... [truncado]"
+                print(f"    {campo} = {texto}")
+
+    print("\nLimitações:")
+    print("  - Esta é uma amostra dos primeiros registros de uma única página.")
+    print("  - Ausência ou nulidade não equivale a valor falso ou proibido.")
+    print("  - Ano acima de 2100 é sinal de triagem, não correção automática.")
+    print("  - Duplicidade foi verificada somente dentro desta amostra.")
     return 0
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(
-        description="Inspeciona uma página da API pública de Atas do PNCP."
+        description="Analisa uma amostra limitada da API pública de Atas do PNCP."
     )
     parser.add_argument("--data-inicial", required=True, type=validar_data)
     parser.add_argument("--data-final", required=True, type=validar_data)
     parser.add_argument("--pagina", type=int, default=1)
+    parser.add_argument("--amostra", type=int, default=20)
     args = parser.parse_args()
 
     if args.data_inicial > args.data_final:
         parser.error("--data-inicial não pode ser posterior a --data-final.")
     if args.pagina < 1:
         parser.error("--pagina deve ser maior ou igual a 1.")
+    if not 1 <= args.amostra <= 100:
+        parser.error("--amostra deve estar entre 1 e 100.")
 
     parametros = {
         "dataInicial": args.data_inicial,
         "dataFinal": args.data_final,
         "pagina": args.pagina,
     }
-
-    print("Diagnóstico da API de Consulta do PNCP")
+    print("Diagnóstico amostral da API de Consulta do PNCP")
     print(f"Endpoint: {ENDPOINT}")
     print(f"Parâmetros: {parametros}")
+    print(f"Registros a analisar: até {args.amostra}")
     print("Autenticação: não utilizada (endpoint público de consulta).")
+    print(f"Timeout: conexão={TIMEOUT[0]}s; leitura={TIMEOUT[1]}s")
+    print(f"Tentativas máximas: {TENTATIVAS}")
 
     try:
-        resposta = requests.get(
-            ENDPOINT,
-            params=parametros,
-            headers={"Accept": "application/json"},
-            timeout=(10, 45),
-        )
+        resposta = requisitar(parametros)
     except requests.RequestException as exc:
-        print(f"\nERRO de conexão: {type(exc).__name__}: {exc}")
+        print(f"\nERRO de conexão/HTTP: {type(exc).__name__}: {exc}")
         return 3
 
     print(f"\nHTTP: {resposta.status_code}")
     print(f"Content-Type: {resposta.headers.get('Content-Type', '(ausente)')}")
-
-    if not resposta.ok:
-        print("A API respondeu com erro HTTP.")
-        print(resposta.text[:1500])
-        return 4
-
     if "json" not in resposta.headers.get("Content-Type", "").lower():
-        print("ERRO: a resposta não foi identificada como JSON.")
-        print(resposta.text[:1500])
-        return 5
-
+        print("ERRO: resposta não identificada como JSON.")
+        return 4
     try:
         payload = resposta.json()
     except ValueError:
         print("ERRO: não foi possível interpretar a resposta como JSON.")
-        print(resposta.text[:1500])
+        return 5
+    if not isinstance(payload, dict) or not isinstance(payload.get("data"), list):
+        print("ERRO: estrutura inesperada; chave 'data' não contém uma lista.")
         return 6
 
-    return resumir_resposta(payload)
+    for campo in ("totalRegistros", "totalPaginas", "numeroPagina", "paginasRestantes"):
+        if campo in payload:
+            print(f"{campo}: {payload[campo]}")
+    dados_pagina = payload["data"]
+    print(f"Registros devolvidos pela API nesta página: {len(dados_pagina)}")
+    return analisar(dados_pagina[:args.amostra])
 
 
 if __name__ == "__main__":

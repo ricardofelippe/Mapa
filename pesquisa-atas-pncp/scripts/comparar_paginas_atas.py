@@ -136,7 +136,7 @@ def main() -> int:
     )
     args = parser.parse_args()
 
-    if args.data-inicial > args.data-final:
+    if args.data_inicial > args.data_final:
         parser.error("--data-inicial não pode ser posterior à --data-final.")
     if args.pagina_1 < 1 or args.pagina_2 < 1:
         parser.error("Os números das páginas devem ser maiores ou iguais a 1.")

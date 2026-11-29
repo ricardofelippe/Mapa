@@ -151,8 +151,8 @@ def main() -> int:
         parser.error("--data-inicial não pode ser posterior a --data-final.")
     if args.pagina < 1:
         parser.error("--pagina deve ser maior ou igual a 1.")
-    if not 1 <= args.amostra <= 100:
-        parser.error("--amostra deve estar entre 1 e 100.")
+    if not 1 <= args.amostra <= 500:
+        parser.error("--amostra deve estar entre 1 e 500.")
 
     parametros = {
         "dataInicial": args.data_inicial,

@@ -134,7 +134,7 @@ def criar_se_ausente(nome: str, modelo: dict[str, Any]) -> str:
     PASTA_DADOS.mkdir(parents=True, exist_ok=True)
     temporario = destino.with_suffix(".tmp")
     temporario.write_text(
-        json.dumps(documento, ensure_ascii=False, indent=2) + "\\n",
+        json.dumps(documento, ensure_ascii=False, indent=2) + "\n",
         encoding="utf-8",
     )
     temporario.replace(destino)
@@ -150,16 +150,16 @@ def main() -> int:
         print("Foram encontrados problemas:")
         for erro in erros:
             print(f"- {erro}")
-        print("\\nNenhum arquivo operacional foi criado ou alterado.")
+        print("\nNenhum arquivo operacional foi criado ou alterado.")
         return 1
 
     print(f"Famílias encontradas: {len(taxonomia['familias'])}")
     print(f"Classificações cadastradas: {len(taxonomia['classificacoes'])}")
     print("Validação estrutural: OK")
-    print("\\nArquivos operacionais:")
+    print("\nArquivos operacionais:")
     for nome, modelo in ARQUIVOS_OPERACIONAIS.items():
         print(f"- {nome}: {criar_se_ausente(nome, modelo)}")
-    print("\\nNenhuma ata foi classificada. Nenhum arquivo existente foi sobrescrito.")
+    print("\nNenhuma ata foi classificada. Nenhum arquivo existente foi sobrescrito.")
     print("PREPARAÇÃO CONCLUÍDA.")
     return 0
 

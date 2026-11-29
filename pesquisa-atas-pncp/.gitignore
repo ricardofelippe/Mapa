@@ -1,0 +1,8 @@
+# Dados operacionais: não versionar bases nem checkpoints
+/dados/
+
+# Arquivos temporários do Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/

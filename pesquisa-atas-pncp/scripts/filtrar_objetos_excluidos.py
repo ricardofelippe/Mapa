@@ -33,6 +33,25 @@ ALIMENTOS = re.compile(
     r"generos? de alimentos|alimentos?|viveres|hortifrutigranjeiros)\b"
 )
 
+# Identifica o objeto efetivo de saúde/odontologia. Não usa termos isolados
+# como "hospital", "laboratório" ou "atendimento", que podem ser contextuais.
+SAUDE_ODONTOLOGIA = re.compile(
+    r"\b(odontolog\w*|dent\w*|medico[- ]hospitalar|hospitalar(?:es)?|"
+    r"materiais? medico(?:s)?|insumos? medico(?:s)?|equipamentos? medico(?:s)?|"
+    r"produtos? para saude|material(?:is)? de uso em saude|saude bucal|"
+    r"servicos? de saude|servicos? medico(?:s)?|servicos? odontologicos?|"
+    r"consultas? medico(?:s)?|consultas? odontologicas?|exames? clinicos?|"
+    r"exames? medico(?:s)?|exames? laboratoriais? clinicos?|"
+    r"procedimentos? medico(?:s)?|procedimentos? odontologicos?|"
+    r"atendimento medico|atendimento odontologico|assistencia medica|"
+    r"assistencia odontologica|assistencia a saude|insumos? hospitalares?|"
+    r"materiais? hospitalares?|equipamentos? hospitalares?|material(?:is)? clinicos?|"
+    r"insumos? clinicos?|servicos? hospitalares?|fisioterap\\w*|"
+    r"fonoaudiolog\\w*|radiolog\\w*|hemoterap\\w*|an[aá]lises? clinicas?|"
+    r"diagnosticos? por imagem|cirurg\\w*|vacinas?|imunizac\\w*|ambulancias?|"
+    r"orteses?|proteses? ortopedicas?)\b"
+)
+
 # A palavra aparece como contexto, não como objeto adquirido.
 CONTEXTO_MEDICAMENTO = re.compile(
     r"\b(identificacao|etiquetas?|rotulos?)\b.{0,100}\bmedicamentos?\b"
@@ -63,6 +82,8 @@ def classificar_exclusao(descricao: Any) -> list[str]:
         motivos.append("medicamentos")
     if ALIMENTOS.search(texto) and not CONTEXTO_ALIMENTO.search(texto):
         motivos.append("generos_alimenticios")
+    if SAUDE_ODONTOLOGIA.search(texto):
+        motivos.append("saude_odontologia")
     return motivos
 
 def salvar_atomico(caminho: Path, documento: dict[str, Any]) -> None:
@@ -131,6 +152,8 @@ def main() -> int:
                 "Excluir a ata inteira quando o objeto indicar medicamentos/fármacos/remédios.",
                 "Excluir a ata inteira quando o objeto indicar gêneros alimentícios/alimentos/víveres/hortifrutigranjeiros.",
                 "Não excluir menções meramente contextuais a medicamentos ou alimentos.",
+                "Excluir a ata inteira quando o objeto efetivo envolver materiais, insumos, equipamentos ou serviços de saúde/odontologia, incluindo consultas, exames, procedimentos e atendimento médico/odontológico.",
+                "Não excluir apenas por menção contextual a hospital, unidade de saúde, laboratório ou atendimento.",
                 "Preservar integralmente a base original.",
             ],
             "exclusoesPorMotivo": dict(sorted(contagem.items())),

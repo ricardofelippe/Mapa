@@ -17,7 +17,7 @@ import requests
 ROOT = Path(__file__).resolve().parents[1]
 ENTRADA = ROOT / "dados" / "atas_classificacao.json"
 SAIDA = ROOT / "dados" / "itens_contratacoes_amostra.json"
-BASE = "https://pncp.gov.br/api/consulta"
+BASE = "https://pncp.gov.br/api/pncp"
 TIMEOUT = (15, 60)
 INTERVALO = 1.0
 PADRAO = re.compile(r"^(?P<cnpj>\d{14})-1-(?P<sequencial>\d{1,6})/(?P<ano>\d{4})$")

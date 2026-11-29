@@ -33,23 +33,30 @@ ALIMENTOS = re.compile(
     r"generos? de alimentos|alimentos?|viveres|hortifrutigranjeiros)\b"
 )
 
-# Identifica o objeto efetivo de saúde/odontologia. Não usa termos isolados
-# como "hospital", "laboratório" ou "atendimento", que podem ser contextuais.
+# Só exclui saúde/odontologia quando a descrição nomeia um bem ou serviço
+# de saúde como objeto. Instituições, destinatários e referências contextuais
+# (ex.: Conselho de Odontologia; resíduos de serviços de saúde) não bastam.
 SAUDE_ODONTOLOGIA = re.compile(
-    r"\b(odontolog\w*|dent\w*|medico[- ]hospitalar|hospitalar(?:es)?|"
-    r"materiais? medico(?:s)?|insumos? medico(?:s)?|equipamentos? medico(?:s)?|"
-    r"produtos? para saude|material(?:is)? de uso em saude|saude bucal|"
-    r"servicos? de saude|servicos? medico(?:s)?|servicos? odontologicos?|"
-    r"consultas? medico(?:s)?|consultas? odontologicas?|exames? clinicos?|"
-    r"exames? medico(?:s)?|exames? laboratoriais? clinicos?|"
-    r"procedimentos? medico(?:s)?|procedimentos? odontologicos?|"
-    r"atendimento medico|atendimento odontologico|assistencia medica|"
-    r"assistencia odontologica|assistencia a saude|insumos? hospitalares?|"
-    r"materiais? hospitalares?|equipamentos? hospitalares?|material(?:is)? clinicos?|"
-    r"insumos? clinicos?|servicos? hospitalares?|fisioterap\\w*|"
-    r"fonoaudiolog\\w*|radiolog\\w*|hemoterap\\w*|an[aá]lises? clinicas?|"
-    r"diagnosticos? por imagem|cirurg\\w*|vacinas?|imunizac\\w*|ambulancias?|"
-    r"orteses?|proteses? ortopedicas?)\b"
+    r"\\b("
+    # Bens médico-hospitalares, clínicos e odontológicos
+    r"(?:materiais?|insumos?|equipamentos?|instrumentais?|produtos?)"
+    r"\\s+(?:medico(?:s)?[- ]hospitalar(?:es)?|hospitalar(?:es)?|"
+    r"medico(?:s)?|odontologicos?|clinicos?|de uso em saude)"
+    r"|material(?:is)?\\s+(?:de consumo\\s+)?odontologico(?:s)?"
+    r"|luvas? hospitalares?|cateteres?|sondas?|canulas?|curativos?|"
+    r"bolsas? de colostomia|proteses? odontologicas?|orteses? e proteses?"
+    r"|produtos? para saude"
+    # Serviços e procedimentos cujo próprio objeto é assistencial
+    r"|servicos? (?:medicos?|odontologicos?|hospitalares?|de saude)"
+    r"|consultas? (?:medicas?|odontologicas?)"
+    r"|exames? (?:clinicos?|medicos?|laboratoriais? clinicos?)"
+    r"|procedimentos? (?:medicos?|odontologicos?)"
+    r"|atendimento (?:medico|odontologico)"
+    r"|assistencia (?:medica|odontologica|a saude)"
+    r"|analises? clinicas?|diagnosticos? por imagem"
+    r"|fisioterapia|fonoaudiologia|radiologia|hemoterapia"
+    r"|cirurgias?|vacinas?|imunizacoes?|ambulancias?"
+    r")\\b"
 )
 
 # A palavra aparece como contexto, não como objeto adquirido.
@@ -82,7 +89,10 @@ def classificar_exclusao(descricao: Any) -> list[str]:
         motivos.append("medicamentos")
     if ALIMENTOS.search(texto) and not CONTEXTO_ALIMENTO.search(texto):
         motivos.append("generos_alimenticios")
-    if SAUDE_ODONTOLOGIA.search(texto):
+    # "resíduos de serviços de saúde" pode ser apenas contexto de contrato
+    # de coleta/logística; não caracteriza, por si só, serviço assistencial.
+    texto_saude = re.sub(r"\\bresiduos? de servicos? de saude\\b", " ", texto)
+    if SAUDE_ODONTOLOGIA.search(texto_saude):
         motivos.append("saude_odontologia")
     return motivos
 

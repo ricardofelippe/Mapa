@@ -1,6 +1,6 @@
 # Taxonomia preliminar de objetos — PNCP
 
-**Versão:** 0.1  
+**Versão:** 0.2  
 **Data:** 29/11/2026  
 **Estado:** matriz de trabalho — ainda não é classificação definitiva.
 
@@ -97,3 +97,44 @@ O texto genérico permanece pendente até que outra fonte vinculada à própria 
 5. Só então iniciar a atribuição assistida de classificações e vínculos às atas, com estado e nível de confiança.
 
 **Importante:** esta matriz é uma proposta de trabalho. Nenhuma classificação foi aplicada em massa e nenhuma descrição original foi alterada.
+
+
+## 7. Revisão das famílias após ampliação da amostra do catálogo
+
+A consulta a exemplos adicionais do catálogo atual mostrou objetos que não estavam adequadamente representados na primeira proposta. A estrutura fica ajustada da seguinte forma para a próxima validação:
+
+| Código | Família proposta | Limite e exemplos observados |
+|---|---|---|
+| F01 | Informática e tecnologia | Computadores, impressoras, periféricos, material de consumo de informática, rede, no-breaks e licenças de software. |
+| F02 | Máquinas, equipamentos e ferramentas | Máquinas de uso geral, equipamentos de cozinha, refrigeração, climatização, ferramentas, empilhadeiras e equipamentos operacionais. Equipamento agrícola identificado permanece em F09. |
+| F03 | Veículos, transporte e componentes | Veículos, peças e componentes veiculares ou navais quando identificados. Não classificar aqui equipamentos apenas porque são usados em navios. |
+| F04 | Mobiliário e utensílios | Mobiliário de escritório/escolar/institucional, utensílios de copa e cozinha, estantes, armários, mesas e cadeiras. |
+| F05 | Materiais de expediente e consumo | Papelaria, expediente, impressos, embalagens, acondicionamento e materiais de consumo sem família técnica mais específica. |
+| F06 | Limpeza e conservação | Materiais, produtos e equipamentos cuja função principal seja limpeza ou higienização. |
+| F07 | Construção e infraestrutura | Materiais de alvenaria, pintura, marcenaria, carpintaria, materiais elétricos e hidráulicos, divisórias e componentes de instalações. |
+| F08 | Laboratórios e ciência | Equipamentos científicos, vidrarias, reagentes e consumíveis de laboratório, desde que não sejam objetos de saúde humana/veterinária abrangidos pelos filtros. |
+| F09 | Agropecuária e recursos naturais | Máquinas e implementos agrícolas, sementes, fertilizantes, insumos agropecuários e alimentação animal mantida no escopo. |
+| F10 | Comunicação, audiovisual e produção gráfica | Microfones, caixas de som, intercomunicadores, equipamentos audiovisuais, materiais gráficos e itens de comunicação quando identificados. |
+| F11 | Segurança e proteção | EPI, alarmes, detectores de metais, CFTV, controle de acesso e equipamentos de busca e salvamento, conforme o objeto concreto. |
+| F12 | **Não adotada nesta versão** | A família genérica “Saúde e uso assistencial” foi retirada da proposta. O filtro aprovado exclui objetos de saúde humana, odontologia e saúde veterinária. Eventual registro residual não autoriza reintrodução automática; deve ser avaliado conforme as regras de escopo. |
+| F13 | Serviços especializados | Agenciamento de passagens, apoio técnico-administrativo e outros serviços identificáveis. Serviço é classificado pela atividade contratada, não pelo órgão usuário. |
+| F14 | Outros e pendentes | Descrições genéricas, insuficientes ou ainda sem família adequada. Não é uma categoria definitiva para esconder dúvidas: manter motivo da pendência. |
+| F15 | Vestuário, uniformes e artigos têxteis | Uniformes, artigos de cama, mesa e banho e outros têxteis, quando identificados. |
+| F16 | Esporte, lazer e acampamento | Materiais esportivos e materiais de acampamento identificáveis. Não presumir que “materiais de campanha” sejam artigos de acampamento sem evidência. |
+| F17 | Acervo bibliográfico e materiais educacionais | Livros, acervo bibliográfico e materiais didáticos identificáveis. Licenças de plataformas educacionais continuam em F01 quando o objeto for licença/software. |
+
+### 7.1. Exemplos adicionais que sustentam a revisão
+
+Foram localizadas no catálogo descrições como “materiais esportivos”; “materiais de acampamento”; “artigos de cama, mesa e banho”; “uniformes”; “aquisição de acervo bibliográfico”; “caixas de som e intercomunicadores”; “microfones sem fio e caixas de som amplificadas”; além de descrições de materiais de expediente, no-breaks, equipamentos de climatização e refrigeração, controle de acesso biométrico e CFTV, materiais elétricos e hidráulicos. A existência desses exemplos justifica contemplar as famílias, mas não significa que todos os itens do catálogo já tenham sido classificados.
+
+### 7.2. Limites entre famílias
+
+- Classificar pelo objeto concreto, não pelo setor ou instituição destinatária.
+- A finalidade escolar, militar, hospitalar, laboratorial ou administrativa é atributo contextual, não família por si só.
+- Materiais gráficos e equipamentos audiovisuais ficam em F10 quando sua função principal for comunicação/produção gráfica; papelaria comum permanece em F05.
+- Materiais de informática permanecem em F01, ainda que sejam descritos como material de consumo.
+- Componentes elétricos e hidráulicos de instalações prediais ficam em F07; componentes eletrônicos de informática ficam em F01 quando identificáveis.
+- A natureza “serviço”, “instalação”, “calibração”, “comodato” ou “licenciamento” deve ser registrada em dimensão própria, sem substituir a classificação do objeto.
+- Descrições com múltiplos objetos identificáveis geram múltiplos vínculos; itens vagos dentro de uma descrição composta permanecem pendentes individualmente quando não puderem ser identificados.
+
+**Estado da revisão:** famílias F01–F11 e F13–F17 propostas para validação; F12 não adotada nesta versão. A estrutura ainda não deve ser aplicada em massa.

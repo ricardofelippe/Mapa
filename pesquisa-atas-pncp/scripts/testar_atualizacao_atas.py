@@ -1,17 +1,19 @@
 """
 Teste controlado do endpoint de atas por data de atualização global do PNCP.
 
-Faz uma única chamada por execução, sem salvar dados e sem usar credenciais.
-Analisa apenas os primeiros N registros da página solicitada.
+Faz uma chamada por execução e analisa a página solicitada.
+Opcionalmente, exporta a resposta completa da página para JSON, sem credenciais.
 
-Exemplo:
+Exemplos:
     py testar_atualizacao_atas.py --data-inicial 20261127 --data-final 20261127
     py testar_atualizacao_atas.py --data-inicial 20261127 --data-final 20261127 --pagina 1 --amostra 20
+    py testar_atualizacao_atas.py --data-inicial 20261127 --data-final 20261127 --pagina 1 --amostra 500 --exportar dados_pncp/pagina_1.json
 """
 from __future__ import annotations
 
 import argparse
 import json
+from pathlib import Path
 import sys
 import time
 from collections import Counter
@@ -145,6 +147,11 @@ def main() -> int:
     parser.add_argument("--data-final", required=True, type=validar_data)
     parser.add_argument("--pagina", type=int, default=1)
     parser.add_argument("--amostra", type=int, default=20)
+    parser.add_argument(
+        "--exportar",
+        type=Path,
+        help="Caminho do arquivo JSON para exportar todos os registros da página.",
+    )
     args = parser.parse_args()
 
     if args.data_inicial > args.data_final:
@@ -194,6 +201,34 @@ def main() -> int:
             print(f"{campo}: {payload[campo]}")
     registros = payload["data"]
     print(f"Registros devolvidos nesta página: {len(registros)}")
+
+    if args.exportar:
+        documento = {
+            "metadados": {
+                "endpoint": ENDPOINT,
+                "parametros": parametros,
+                "exportadoEm": datetime.now().astimezone().isoformat(),
+                "httpStatus": resposta.status_code,
+                "totalRegistros": payload.get("totalRegistros"),
+                "totalPaginas": payload.get("totalPaginas"),
+                "numeroPagina": payload.get("numeroPagina", args.pagina),
+                "paginasRestantes": payload.get("paginasRestantes"),
+                "quantidadeRegistrosNaPagina": len(registros),
+            },
+            "registros": registros,
+        }
+        try:
+            args.exportar.parent.mkdir(parents=True, exist_ok=True)
+            args.exportar.write_text(
+                json.dumps(documento, ensure_ascii=False, indent=2) + "\\n",
+                encoding="utf-8",
+            )
+        except OSError as exc:
+            print(f"ERRO ao exportar JSON: {type(exc).__name__}: {exc}")
+            return 7
+        print(f"JSON completo exportado para: {args.exportar}")
+        print(f"Registros incluídos no arquivo: {len(registros)}")
+
     analisar(registros, args.amostra)
     return 0
 

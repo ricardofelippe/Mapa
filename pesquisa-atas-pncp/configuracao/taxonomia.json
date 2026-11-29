@@ -1,8 +1,8 @@
 {
   "metadados": {
     "versao": 1,
-    "estado": "estrutura_inicial_proposta",
-    "observacao": "Famílias preliminares. Classificações específicas ainda não cadastradas nem aplicadas."
+    "estado": "classificacoes_iniciais_propostas",
+    "observacao": "38 classificações específicas candidatas, todas em status proposta. Não foram atribuídas às atas; dependem de validação."
   },
   "familias": [
     {
@@ -118,7 +118,350 @@
       "ordem": 16
     }
   ],
-  "classificacoes": [],
+  "classificacoes": [
+    {
+      "id": "C000001",
+      "nome": "Computadores e estações de trabalho",
+      "familiaId": "F01",
+      "definicao": "Equipamentos computacionais destinados ao processamento de dados, incluindo computadores de mesa, estações de trabalho e computadores portáteis.",
+      "status": "proposta",
+      "sinonimos": [],
+      "observacoes": "Candidata inicial baseada em temas recorrentes identificados no catálogo de 1.963 descrições. Requer validação antes de ativação e aplicação às atas."
+    },
+    {
+      "id": "C000002",
+      "nome": "Impressoras e equipamentos de impressão",
+      "familiaId": "F01",
+      "definicao": "Impressoras e equipamentos destinados à impressão ou digitalização, incluindo suprimentos quando vinculados diretamente ao equipamento.",
+      "status": "proposta",
+      "sinonimos": [],
+      "observacoes": "Candidata inicial baseada em temas recorrentes identificados no catálogo de 1.963 descrições. Requer validação antes de ativação e aplicação às atas."
+    },
+    {
+      "id": "C000003",
+      "nome": "Componentes, periféricos e acessórios de informática",
+      "familiaId": "F01",
+      "definicao": "Periféricos e componentes de informática, como monitores, teclados, mouses, cabos, memória e dispositivos de conexão.",
+      "status": "proposta",
+      "sinonimos": [],
+      "observacoes": "Candidata inicial baseada em temas recorrentes identificados no catálogo de 1.963 descrições. Requer validação antes de ativação e aplicação às atas."
+    },
+    {
+      "id": "C000004",
+      "nome": "Softwares, licenças e serviços digitais",
+      "familiaId": "F01",
+      "definicao": "Licenças de uso, assinaturas e soluções de software, plataformas digitais e serviços digitais associados.",
+      "status": "proposta",
+      "sinonimos": [],
+      "observacoes": "Candidata inicial baseada em temas recorrentes identificados no catálogo de 1.963 descrições. Requer validação antes de ativação e aplicação às atas."
+    },
+    {
+      "id": "C000005",
+      "nome": "Infraestrutura e redes de tecnologia da informação",
+      "familiaId": "F01",
+      "definicao": "Equipamentos e materiais destinados à infraestrutura de redes, conectividade, armazenamento e processamento de dados.",
+      "status": "proposta",
+      "sinonimos": [],
+      "observacoes": "Candidata inicial baseada em temas recorrentes identificados no catálogo de 1.963 descrições. Requer validação antes de ativação e aplicação às atas."
+    },
+    {
+      "id": "C000006",
+      "nome": "Máquinas e equipamentos industriais",
+      "familiaId": "F02",
+      "definicao": "Máquinas e equipamentos de uso industrial, produtivo ou operacional, exceto quando houver família mais específica.",
+      "status": "proposta",
+      "sinonimos": [],
+      "observacoes": "Candidata inicial baseada em temas recorrentes identificados no catálogo de 1.963 descrições. Requer validação antes de ativação e aplicação às atas."
+    },
+    {
+      "id": "C000007",
+      "nome": "Máquinas e equipamentos para oficinas e manutenção",
+      "familiaId": "F02",
+      "definicao": "Máquinas, ferramentas e equipamentos destinados a oficinas, manutenção mecânica, usinagem, metalurgia, carpintaria e atividades correlatas.",
+      "status": "proposta",
+      "sinonimos": [],
+      "observacoes": "Candidata inicial baseada em temas recorrentes identificados no catálogo de 1.963 descrições. Requer validação antes de ativação e aplicação às atas."
+    },
+    {
+      "id": "C000008",
+      "nome": "Ferramentas manuais e elétricas",
+      "familiaId": "F02",
+      "definicao": "Ferramentas manuais, elétricas ou motorizadas de uso geral e seus acessórios.",
+      "status": "proposta",
+      "sinonimos": [],
+      "observacoes": "Candidata inicial baseada em temas recorrentes identificados no catálogo de 1.963 descrições. Requer validação antes de ativação e aplicação às atas."
+    },
+    {
+      "id": "C000009",
+      "nome": "Equipamentos de refrigeração e climatização",
+      "familiaId": "F02",
+      "definicao": "Aparelhos de ar-condicionado, refrigeração, climatização e equipamentos diretamente associados.",
+      "status": "proposta",
+      "sinonimos": [],
+      "observacoes": "Candidata inicial baseada em temas recorrentes identificados no catálogo de 1.963 descrições. Requer validação antes de ativação e aplicação às atas."
+    },
+    {
+      "id": "C000010",
+      "nome": "Eletrodomésticos e equipamentos de uso doméstico",
+      "familiaId": "F02",
+      "definicao": "Eletrodomésticos e aparelhos de uso geral, não classificados como equipamentos de cozinha profissional ou mobiliário.",
+      "status": "proposta",
+      "sinonimos": [],
+      "observacoes": "Candidata inicial baseada em temas recorrentes identificados no catálogo de 1.963 descrições. Requer validação antes de ativação e aplicação às atas."
+    },
+    {
+      "id": "C000011",
+      "nome": "Veículos e máquinas autopropelidas",
+      "familiaId": "F03",
+      "definicao": "Veículos automotores e máquinas autopropelidas destinadas ao transporte ou deslocamento.",
+      "status": "proposta",
+      "sinonimos": [],
+      "observacoes": "Candidata inicial baseada em temas recorrentes identificados no catálogo de 1.963 descrições. Requer validação antes de ativação e aplicação às atas."
+    },
+    {
+      "id": "C000012",
+      "nome": "Peças, componentes e acessórios para veículos",
+      "familiaId": "F03",
+      "definicao": "Peças, componentes, pneus e acessórios destinados à manutenção ou composição de veículos.",
+      "status": "proposta",
+      "sinonimos": [],
+      "observacoes": "Candidata inicial baseada em temas recorrentes identificados no catálogo de 1.963 descrições. Requer validação antes de ativação e aplicação às atas."
+    },
+    {
+      "id": "C000013",
+      "nome": "Mobiliário administrativo e institucional",
+      "familiaId": "F04",
+      "definicao": "Mesas, cadeiras, armários, estantes, estações de trabalho e demais móveis para ambientes administrativos e institucionais.",
+      "status": "proposta",
+      "sinonimos": [],
+      "observacoes": "Candidata inicial baseada em temas recorrentes identificados no catálogo de 1.963 descrições. Requer validação antes de ativação e aplicação às atas."
+    },
+    {
+      "id": "C000014",
+      "nome": "Mobiliário escolar e educacional",
+      "familiaId": "F04",
+      "definicao": "Carteiras, mesas, cadeiras e demais móveis concebidos para salas de aula, bibliotecas e ambientes educacionais.",
+      "status": "proposta",
+      "sinonimos": [],
+      "observacoes": "Candidata inicial baseada em temas recorrentes identificados no catálogo de 1.963 descrições. Requer validação antes de ativação e aplicação às atas."
+    },
+    {
+      "id": "C000015",
+      "nome": "Utensílios de copa e cozinha",
+      "familiaId": "F04",
+      "definicao": "Utensílios e artigos de uso em copa, cozinha, refeitórios e serviços de alimentação, como talheres, pratos, panelas e recipientes.",
+      "status": "proposta",
+      "sinonimos": [],
+      "observacoes": "Candidata inicial baseada em temas recorrentes identificados no catálogo de 1.963 descrições. Requer validação antes de ativação e aplicação às atas."
+    },
+    {
+      "id": "C000016",
+      "nome": "Equipamentos de cozinha e refeitório",
+      "familiaId": "F02",
+      "definicao": "Equipamentos destinados ao preparo, conservação, distribuição e apoio à produção de refeições em cozinhas e refeitórios.",
+      "status": "proposta",
+      "sinonimos": [],
+      "observacoes": "Candidata inicial baseada em temas recorrentes identificados no catálogo de 1.963 descrições. Requer validação antes de ativação e aplicação às atas."
+    },
+    {
+      "id": "C000017",
+      "nome": "Materiais de expediente e papelaria",
+      "familiaId": "F05",
+      "definicao": "Papel, canetas, pastas, materiais de escrita, organização documental e demais artigos de expediente.",
+      "status": "proposta",
+      "sinonimos": [],
+      "observacoes": "Candidata inicial baseada em temas recorrentes identificados no catálogo de 1.963 descrições. Requer validação antes de ativação e aplicação às atas."
+    },
+    {
+      "id": "C000018",
+      "nome": "Materiais de acondicionamento e embalagem",
+      "familiaId": "F05",
+      "definicao": "Caixas, embalagens, materiais de acondicionamento, recipientes e artigos descartáveis de embalagem.",
+      "status": "proposta",
+      "sinonimos": [],
+      "observacoes": "Candidata inicial baseada em temas recorrentes identificados no catálogo de 1.963 descrições. Requer validação antes de ativação e aplicação às atas."
+    },
+    {
+      "id": "C000019",
+      "nome": "Materiais de limpeza e higienização",
+      "familiaId": "F06",
+      "definicao": "Produtos, utensílios e materiais destinados à limpeza, higienização e conservação de ambientes.",
+      "status": "proposta",
+      "sinonimos": [],
+      "observacoes": "Candidata inicial baseada em temas recorrentes identificados no catálogo de 1.963 descrições. Requer validação antes de ativação e aplicação às atas."
+    },
+    {
+      "id": "C000020",
+      "nome": "Materiais de construção e alvenaria",
+      "familiaId": "F07",
+      "definicao": "Cimento, areia, agregados, blocos, tijolos, revestimentos e demais materiais de construção civil e alvenaria.",
+      "status": "proposta",
+      "sinonimos": [],
+      "observacoes": "Candidata inicial baseada em temas recorrentes identificados no catálogo de 1.963 descrições. Requer validação antes de ativação e aplicação às atas."
+    },
+    {
+      "id": "C000021",
+      "nome": "Materiais elétricos e eletrônicos de infraestrutura",
+      "familiaId": "F07",
+      "definicao": "Fios, cabos, dispositivos, componentes e materiais elétricos destinados à instalação e manutenção predial.",
+      "status": "proposta",
+      "sinonimos": [],
+      "observacoes": "Candidata inicial baseada em temas recorrentes identificados no catálogo de 1.963 descrições. Requer validação antes de ativação e aplicação às atas."
+    },
+    {
+      "id": "C000022",
+      "nome": "Materiais hidráulicos e hidrossanitários",
+      "familiaId": "F07",
+      "definicao": "Tubulações, conexões, válvulas, registros e demais materiais para instalações hidráulicas e hidrossanitárias.",
+      "status": "proposta",
+      "sinonimos": [],
+      "observacoes": "Candidata inicial baseada em temas recorrentes identificados no catálogo de 1.963 descrições. Requer validação antes de ativação e aplicação às atas."
+    },
+    {
+      "id": "C000023",
+      "nome": "Tintas, materiais de pintura e acabamento",
+      "familiaId": "F07",
+      "definicao": "Tintas, vernizes, solventes e materiais utilizados em pintura, acabamento e conservação de superfícies.",
+      "status": "proposta",
+      "sinonimos": [],
+      "observacoes": "Candidata inicial baseada em temas recorrentes identificados no catálogo de 1.963 descrições. Requer validação antes de ativação e aplicação às atas."
+    },
+    {
+      "id": "C000024",
+      "nome": "Vidrarias e utensílios laboratoriais",
+      "familiaId": "F08",
+      "definicao": "Vidrarias, recipientes, instrumentos simples e utensílios utilizados em atividades laboratoriais e analíticas.",
+      "status": "proposta",
+      "sinonimos": [],
+      "observacoes": "Candidata inicial baseada em temas recorrentes identificados no catálogo de 1.963 descrições. Requer validação antes de ativação e aplicação às atas."
+    },
+    {
+      "id": "C000025",
+      "nome": "Reagentes e produtos químicos laboratoriais",
+      "familiaId": "F08",
+      "definicao": "Reagentes, padrões, soluções e produtos químicos destinados a análises, ensaios e atividades laboratoriais.",
+      "status": "proposta",
+      "sinonimos": [],
+      "observacoes": "Candidata inicial baseada em temas recorrentes identificados no catálogo de 1.963 descrições. Requer validação antes de ativação e aplicação às atas."
+    },
+    {
+      "id": "C000026",
+      "nome": "Equipamentos laboratoriais e científicos",
+      "familiaId": "F08",
+      "definicao": "Equipamentos de medição, análise, ensaio e pesquisa científica destinados a laboratórios.",
+      "status": "proposta",
+      "sinonimos": [],
+      "observacoes": "Candidata inicial baseada em temas recorrentes identificados no catálogo de 1.963 descrições. Requer validação antes de ativação e aplicação às atas."
+    },
+    {
+      "id": "C000027",
+      "nome": "Insumos agropecuários e agrícolas",
+      "familiaId": "F09",
+      "definicao": "Insumos destinados à produção agrícola e agropecuária, incluindo sementes, adubos, substratos e materiais de cultivo.",
+      "status": "proposta",
+      "sinonimos": [],
+      "observacoes": "Candidata inicial baseada em temas recorrentes identificados no catálogo de 1.963 descrições. Requer validação antes de ativação e aplicação às atas."
+    },
+    {
+      "id": "C000028",
+      "nome": "Rações e alimentação animal",
+      "familiaId": "F09",
+      "definicao": "Rações, alimentos e insumos destinados à nutrição animal; não abrange medicamentos ou materiais veterinários excluídos pelo filtro.",
+      "status": "proposta",
+      "sinonimos": [],
+      "observacoes": "Candidata inicial baseada em temas recorrentes identificados no catálogo de 1.963 descrições. Requer validação antes de ativação e aplicação às atas."
+    },
+    {
+      "id": "C000029",
+      "nome": "Máquinas e implementos agrícolas",
+      "familiaId": "F09",
+      "definicao": "Tratores, roçadeiras agrícolas, implementos e equipamentos destinados a atividades agropecuárias.",
+      "status": "proposta",
+      "sinonimos": [],
+      "observacoes": "Candidata inicial baseada em temas recorrentes identificados no catálogo de 1.963 descrições. Requer validação antes de ativação e aplicação às atas."
+    },
+    {
+      "id": "C000030",
+      "nome": "Materiais gráficos e de comunicação visual",
+      "familiaId": "F10",
+      "definicao": "Impressos, materiais gráficos, materiais de divulgação, comunicação visual e itens personalizados de comunicação.",
+      "status": "proposta",
+      "sinonimos": [],
+      "observacoes": "Candidata inicial baseada em temas recorrentes identificados no catálogo de 1.963 descrições. Requer validação antes de ativação e aplicação às atas."
+    },
+    {
+      "id": "C000031",
+      "nome": "Equipamentos de áudio, vídeo e fotografia",
+      "familiaId": "F10",
+      "definicao": "Equipamentos de captação, reprodução, gravação e apresentação de áudio, vídeo e fotografia.",
+      "status": "proposta",
+      "sinonimos": [],
+      "observacoes": "Candidata inicial baseada em temas recorrentes identificados no catálogo de 1.963 descrições. Requer validação antes de ativação e aplicação às atas."
+    },
+    {
+      "id": "C000032",
+      "nome": "Equipamentos e materiais de segurança e proteção",
+      "familiaId": "F11",
+      "definicao": "Equipamentos e materiais de proteção individual ou coletiva, controle de acesso, detecção e segurança patrimonial.",
+      "status": "proposta",
+      "sinonimos": [],
+      "observacoes": "Candidata inicial baseada em temas recorrentes identificados no catálogo de 1.963 descrições. Requer validação antes de ativação e aplicação às atas."
+    },
+    {
+      "id": "C000033",
+      "nome": "Uniformes e vestuário profissional",
+      "familiaId": "F15",
+      "definicao": "Uniformes, roupas profissionais e peças de vestuário destinadas à identificação ou proteção no trabalho.",
+      "status": "proposta",
+      "sinonimos": [],
+      "observacoes": "Candidata inicial baseada em temas recorrentes identificados no catálogo de 1.963 descrições. Requer validação antes de ativação e aplicação às atas."
+    },
+    {
+      "id": "C000034",
+      "nome": "Artigos têxteis, cama, mesa e banho",
+      "familiaId": "F15",
+      "definicao": "Tecidos, roupas de cama, mesa e banho, toalhas, cortinas e artigos têxteis de uso institucional.",
+      "status": "proposta",
+      "sinonimos": [],
+      "observacoes": "Candidata inicial baseada em temas recorrentes identificados no catálogo de 1.963 descrições. Requer validação antes de ativação e aplicação às atas."
+    },
+    {
+      "id": "C000035",
+      "nome": "Materiais e equipamentos esportivos",
+      "familiaId": "F16",
+      "definicao": "Materiais, artigos e equipamentos destinados à prática esportiva, recreação e atividades físicas.",
+      "status": "proposta",
+      "sinonimos": [],
+      "observacoes": "Candidata inicial baseada em temas recorrentes identificados no catálogo de 1.963 descrições. Requer validação antes de ativação e aplicação às atas."
+    },
+    {
+      "id": "C000036",
+      "nome": "Acervo bibliográfico e livros",
+      "familiaId": "F17",
+      "definicao": "Livros, periódicos e demais materiais bibliográficos destinados à composição ou atualização de acervos.",
+      "status": "proposta",
+      "sinonimos": [],
+      "observacoes": "Candidata inicial baseada em temas recorrentes identificados no catálogo de 1.963 descrições. Requer validação antes de ativação e aplicação às atas."
+    },
+    {
+      "id": "C000037",
+      "nome": "Serviços de agenciamento de viagens e passagens",
+      "familiaId": "F13",
+      "definicao": "Serviços de agenciamento e intermediação de passagens, viagens e serviços correlatos.",
+      "status": "proposta",
+      "sinonimos": [],
+      "observacoes": "Candidata inicial baseada em temas recorrentes identificados no catálogo de 1.963 descrições. Requer validação antes de ativação e aplicação às atas."
+    },
+    {
+      "id": "C000038",
+      "nome": "Serviços de apoio técnico e administrativo",
+      "familiaId": "F13",
+      "definicao": "Serviços de apoio técnico, administrativo e operacional, sem fornecimento de bem como objeto principal.",
+      "status": "proposta",
+      "sinonimos": [],
+      "observacoes": "Candidata inicial baseada em temas recorrentes identificados no catálogo de 1.963 descrições. Requer validação antes de ativação e aplicação às atas."
+    }
+  ],
   "regras": {
     "familiaUnicaPorClassificacao": true,
     "multiplasClassificacoesPorAta": true,

@@ -35,7 +35,7 @@ ENDPOINT = "https://pncp.gov.br/api/pncp/v1/orgaos/{cnpj}/unidades"
 TIMEOUT = (15, 45)
 TENTATIVAS = 3
 INTERVALO_ENTRE_CNPJS = 0.25
-ESFERAS_VALIDAS = {"F", "E", "M", "D"}
+ESFERAS_RECONHECIDAS = {"F", "E", "M", "D", "N"}
 
 PASTA_PROJETO = Path(__file__).resolve().parents[1]
 PASTA_DADOS = PASTA_PROJETO / "dados"
@@ -174,7 +174,7 @@ def validar_e_organizar(cnpj_consultado: str, unidades: list[dict[str, Any]]) ->
 
         esfera = orgao.get("esferaId")
         razao_social = orgao.get("razaoSocial")
-        if esfera not in ESFERAS_VALIDAS:
+        if esfera not in ESFERAS_RECONHECIDAS:
             raise ValueError(f"Esfera ausente ou inválida: {esfera!r}.")
         if not isinstance(razao_social, str) or not razao_social.strip():
             raise ValueError("Órgão sem razão social válida.")
@@ -281,7 +281,7 @@ def main() -> int:
         contagem_esferas = Counter(
             item.get("esferaId")
             for item in cadastro["orgaos"]
-            if item.get("esferaId") in ESFERAS_VALIDAS
+            if item.get("esferaId") in ESFERAS_RECONHECIDAS
         )
 
         print("\nRESUMO DO ENRIQUECIMENTO")

@@ -27,32 +27,32 @@ ENTRADA = PASTA_DADOS / "atas_consulta.json"
 SAIDA_ATAS = PASTA_DADOS / "atas_classificacao.json"
 SAIDA_RELATORIO = PASTA_DADOS / "relatorio_exclusoes_objetos.json"
 
-MEDICAMENTOS = re.compile(r"\\b(medicamentos?|farmacos?|remedios?)\\b")
+MEDICAMENTOS = re.compile(r"\b(medicamentos?|farmacos?|remedios?)\b")
 ALIMENTOS = re.compile(
-    r"\\b(generos? alimenticios?|generos? de alimentacao|"
-    r"generos? de alimentos|alimentos?|viveres|hortifrutigranjeiros)\\b"
+    r"\b(generos? alimenticios?|generos? de alimentacao|"
+    r"generos? de alimentos|alimentos?|viveres|hortifrutigranjeiros)\b"
 )
 
 # A palavra aparece como contexto, não como objeto adquirido.
 CONTEXTO_MEDICAMENTO = re.compile(
-    r"\\b(identificacao|etiquetas?|rotulos?)\\b.{0,100}\\bmedicamentos?\\b"
-    r"|\\bmedicamentos?\\b.{0,100}\\b(identificacao|etiquetas?|rotulos?)\\b"
-    r"|\\btransporte\\b.{0,180}\\b(medicamentos?|farmacos?|remedios?)\\b"
+    r"\b(identificacao|etiquetas?|rotulos?)\b.{0,100}\bmedicamentos?\b"
+    r"|\bmedicamentos?\b.{0,100}\b(identificacao|etiquetas?|rotulos?)\b"
+    r"|\btransporte\b.{0,180}\b(medicamentos?|farmacos?|remedios?)\b"
 )
 CONTEXTO_ALIMENTO = re.compile(
-    r"\\b(processamento|laboratorio|laboratorial|microbiologia|"
-    r"engenharia|identidade|qualidade|auditoria|seguranca)\\b.{0,100}\\balimentos?\\b"
-    r"|\\balimentos?\\b.{0,100}\\b(laboratorio|microbiologia|engenharia)\\b"
-    r"|\\bservicos? de alimentacao\\b"
-    r"|\\btransporte\\b.{0,180}\\b(alimentos?|viveres)\\b"
-    r"|\\bequipamentos?\\b.{0,100}\\b(alimentos?|generos? alimenticios?)\\b"
+    r"\b(processamento|laboratorio|laboratorial|microbiologia|"
+    r"engenharia|identidade|qualidade|auditoria|seguranca)\b.{0,100}\balimentos?\b"
+    r"|\balimentos?\b.{0,100}\b(laboratorio|microbiologia|engenharia)\b"
+    r"|\bservicos? de alimentacao\b"
+    r"|\btransporte\b.{0,180}\b(alimentos?|viveres)\b"
+    r"|\bequipamentos?\b.{0,100}\b(alimentos?|generos? alimenticios?)\b"
 )
 
 def normalizar(texto: str) -> str:
     texto = unicodedata.normalize("NFKD", texto)
     texto = "".join(c for c in texto if not unicodedata.combining(c))
     texto = texto.casefold()
-    return re.sub(r"\\s+", " ", texto).strip()
+    return re.sub(r"\s+", " ", texto).strip()
 
 def classificar_exclusao(descricao: Any) -> list[str]:
     if not isinstance(descricao, str) or not descricao.strip():
@@ -67,13 +67,13 @@ def classificar_exclusao(descricao: Any) -> list[str]:
 
 def salvar_atomico(caminho: Path, documento: dict[str, Any]) -> None:
     caminho.parent.mkdir(parents=True, exist_ok=True)
-    conteudo = json.dumps(documento, ensure_ascii=False, indent=2) + "\\n"
+    conteudo = json.dumps(documento, ensure_ascii=False, indent=2) + "\n"
     fd, nome_temp = tempfile.mkstemp(
         prefix=f".{caminho.stem}_", suffix=".tmp", dir=caminho.parent
     )
     temporario = Path(nome_temp)
     try:
-        with os.fdopen(fd, "w", encoding="utf-8", newline="\\n") as arquivo:
+        with os.fdopen(fd, "w", encoding="utf-8", newline="\n") as arquivo:
             arquivo.write(conteudo)
             arquivo.flush()
             os.fsync(arquivo.fileno())
@@ -158,7 +158,7 @@ def main() -> int:
         print(f"  {motivo}: {quantidade:,}")
     print(f"Base filtrada: {SAIDA_ATAS}")
     print(f"Relatório: {SAIDA_RELATORIO}")
-    print("\\nFILTRO APLICADO COM SUCESSO.")
+    print("\nFILTRO APLICADO COM SUCESSO.")
     return 0
 
 if __name__ == "__main__":

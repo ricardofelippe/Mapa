@@ -1,0 +1,129 @@
+{
+  "metadados": {
+    "versao": 1,
+    "estado": "estrutura_inicial_proposta",
+    "observacao": "Famílias preliminares. Classificações específicas ainda não cadastradas nem aplicadas."
+  },
+  "familias": [
+    {
+      "id": "F01",
+      "nome": "Informática e tecnologia",
+      "descricao": "Família preliminar; limites definidos em taxonomia-preliminar.md, seção 7.",
+      "status": "proposta",
+      "ordem": 1
+    },
+    {
+      "id": "F02",
+      "nome": "Máquinas, equipamentos e ferramentas",
+      "descricao": "Família preliminar; limites definidos em taxonomia-preliminar.md, seção 7.",
+      "status": "proposta",
+      "ordem": 2
+    },
+    {
+      "id": "F03",
+      "nome": "Veículos, transporte e componentes",
+      "descricao": "Família preliminar; limites definidos em taxonomia-preliminar.md, seção 7.",
+      "status": "proposta",
+      "ordem": 3
+    },
+    {
+      "id": "F04",
+      "nome": "Mobiliário e utensílios",
+      "descricao": "Família preliminar; limites definidos em taxonomia-preliminar.md, seção 7.",
+      "status": "proposta",
+      "ordem": 4
+    },
+    {
+      "id": "F05",
+      "nome": "Materiais de expediente e consumo",
+      "descricao": "Família preliminar; limites definidos em taxonomia-preliminar.md, seção 7.",
+      "status": "proposta",
+      "ordem": 5
+    },
+    {
+      "id": "F06",
+      "nome": "Limpeza e conservação",
+      "descricao": "Família preliminar; limites definidos em taxonomia-preliminar.md, seção 7.",
+      "status": "proposta",
+      "ordem": 6
+    },
+    {
+      "id": "F07",
+      "nome": "Construção e infraestrutura",
+      "descricao": "Família preliminar; limites definidos em taxonomia-preliminar.md, seção 7.",
+      "status": "proposta",
+      "ordem": 7
+    },
+    {
+      "id": "F08",
+      "nome": "Laboratórios e ciência",
+      "descricao": "Família preliminar; limites definidos em taxonomia-preliminar.md, seção 7.",
+      "status": "proposta",
+      "ordem": 8
+    },
+    {
+      "id": "F09",
+      "nome": "Agropecuária e recursos naturais",
+      "descricao": "Família preliminar; limites definidos em taxonomia-preliminar.md, seção 7.",
+      "status": "proposta",
+      "ordem": 9
+    },
+    {
+      "id": "F10",
+      "nome": "Comunicação, audiovisual e produção gráfica",
+      "descricao": "Família preliminar; limites definidos em taxonomia-preliminar.md, seção 7.",
+      "status": "proposta",
+      "ordem": 10
+    },
+    {
+      "id": "F11",
+      "nome": "Segurança e proteção",
+      "descricao": "Família preliminar; limites definidos em taxonomia-preliminar.md, seção 7.",
+      "status": "proposta",
+      "ordem": 11
+    },
+    {
+      "id": "F13",
+      "nome": "Serviços especializados",
+      "descricao": "Família preliminar; limites definidos em taxonomia-preliminar.md, seção 7.",
+      "status": "proposta",
+      "ordem": 12
+    },
+    {
+      "id": "F14",
+      "nome": "Outros e pendentes",
+      "descricao": "Família preliminar; limites definidos em taxonomia-preliminar.md, seção 7.",
+      "status": "proposta",
+      "ordem": 13
+    },
+    {
+      "id": "F15",
+      "nome": "Vestuário, uniformes e artigos têxteis",
+      "descricao": "Família preliminar; limites definidos em taxonomia-preliminar.md, seção 7.",
+      "status": "proposta",
+      "ordem": 14
+    },
+    {
+      "id": "F16",
+      "nome": "Esporte, lazer e acampamento",
+      "descricao": "Família preliminar; limites definidos em taxonomia-preliminar.md, seção 7.",
+      "status": "proposta",
+      "ordem": 15
+    },
+    {
+      "id": "F17",
+      "nome": "Acervo bibliográfico e materiais educacionais",
+      "descricao": "Família preliminar; limites definidos em taxonomia-preliminar.md, seção 7.",
+      "status": "proposta",
+      "ordem": 16
+    }
+  ],
+  "classificacoes": [],
+  "regras": {
+    "familiaUnicaPorClassificacao": true,
+    "multiplasClassificacoesPorAta": true,
+    "descricoesGenericas": "pendente",
+    "preservarDescricaoOriginal": true,
+    "sugestoesIAExigemValidacao": true
+  }
+}

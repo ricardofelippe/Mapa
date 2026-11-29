@@ -220,7 +220,7 @@ def main() -> int:
         try:
             args.exportar.parent.mkdir(parents=True, exist_ok=True)
             args.exportar.write_text(
-                json.dumps(documento, ensure_ascii=False, indent=2) + "\\n",
+                json.dumps(documento, ensure_ascii=False, indent=2) + "\n",
                 encoding="utf-8",
             )
         except OSError as exc:

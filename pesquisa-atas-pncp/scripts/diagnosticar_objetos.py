@@ -1,6 +1,6 @@
 """Produz diagnóstico exploratório das descrições de objetos das atas do PNCP.
 
-Entrada local: dados/atas_consulta.json
+Entrada local: dados/atas_classificacao.json
 Saídas locais: dados/diagnostico_objetos.json e dados/termos_objetos.json
 
 Não classifica nem altera os registros. Serve para construir uma taxonomia
@@ -19,7 +19,7 @@ from typing import Any
 
 PASTA_PROJETO = Path(__file__).resolve().parents[1]
 PASTA_DADOS = PASTA_PROJETO / "dados"
-ENTRADA = PASTA_DADOS / "atas_consulta.json"
+ENTRADA = PASTA_DADOS / "atas_classificacao.json"
 SAIDA_DIAGNOSTICO = PASTA_DADOS / "diagnostico_objetos.json"
 SAIDA_TERMOS = PASTA_DADOS / "termos_objetos.json"
 

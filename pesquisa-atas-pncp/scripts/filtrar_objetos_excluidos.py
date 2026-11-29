@@ -73,7 +73,7 @@ CONTEXTO_MEDICAMENTO = re.compile(
     r"|\btransporte\b.{0,180}\b(medicamentos?|farmacos?|remedios?)\b"
 )
 CONTEXTO_ALIMENTO_ANIMAL = re.compile(
-    r"\\b(?:generos? alimenticios?|alimentos?)\\b.{0,140}\\b(animais?|equinos?|bovinos?|ovinos?|caprinos?|suinos?|aves|rebanho|zoologico)\\b"
+    r"\b(?:generos? alimenticios?|alimentos?)\\b.{0,140}\\b(animais?|equinos?|bovinos?|ovinos?|caprinos?|suinos?|aves|rebanho|zoologico)\\b"
     r"|\\b(animais?|equinos?|bovinos?|ovinos?|caprinos?|suinos?|aves|rebanho|zoologico)\\b.{0,140}\\b(?:generos? alimenticios?|alimentos?)\\b"
 )
 
@@ -111,8 +111,13 @@ def classificar_exclusao(descricao: Any) -> list[str]:
     # Menções em logística/transporte, apoio a eventos ou fornecimento de gás
     # não transformam o objeto principal em contratação de serviço de saúde.
     contexto_saude = re.search(
-        r"\\b(logistica|transporte|movimentacao de cargas|fornecimento de gas|"
-        r"gas helio|apoio a realizacao de eventos|eventos esportivos)\\b", texto_saude
+        r"\b(?:logistica portuaria|facilidades portuarias|transporte aereo|"
+        r"transporte de cargas|movimentacao de cargas|apoio a realizacao de eventos"
+        r"(?: esportivos)?)\b.{0,220}\b(?:residuos? de servicos? de saude|"
+        r"ambulancias?|equipamentos? medicos?)\b|"
+        r"\bfornecimento de gas\b.{0,180}\b(?:ressonancia magnetica|"
+        r"equipamentos? medicos?)\b",
+        texto_saude,
     )
     if SAUDE_ODONTOLOGIA.search(texto_saude) and not contexto_saude:
         motivos.append("saude_odontologia")

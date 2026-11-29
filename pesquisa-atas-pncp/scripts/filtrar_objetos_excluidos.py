@@ -74,9 +74,9 @@ CONTEXTO_MEDICAMENTO = re.compile(
 )
 CONTEXTO_ALIMENTO_ANIMAL = re.compile(
     r"\b(?:generos? alimenticios?|alimentos?|nutricao|alimentacao|racao|"
-    r"suplementacao)\b.{0,180}\b(animais?|equinos?|bovinos?|ovinos?|caprinos?|"
+    r"suplementacao)\b.{0,180}\b(animal(?:is)?|equinos?|bovinos?|ovinos?|caprinos?|"
     r"suinos?|aves|rebanho|zoologico|plantel)\b"
-    r"|\b(animais?|equinos?|bovinos?|ovinos?|caprinos?|suinos?|aves|rebanho|"
+    r"|\b(animal(?:is)?|equinos?|bovinos?|ovinos?|caprinos?|suinos?|aves|rebanho|"
     r"zoologico|plantel)\b.{0,180}\b(?:generos? alimenticios?|alimentos?|"
     r"nutricao|alimentacao|racao|suplementacao)\b"
 )

@@ -107,18 +107,29 @@ def classificar_exclusao(descricao: Any) -> list[str]:
         ALIMENTOS.search(texto)
         and not CONTEXTO_ALIMENTO.search(texto)
         and not CONTEXTO_ALIMENTO_ANIMAL.search(texto)
+        and not contexto_alimento_animal
     ):
         motivos.append("generos_alimenticios")
     # Exceções de contexto são avaliadas sobre a descrição original normalizada.
     # A menção acessória a resíduos de saúde, ambulância ou equipamento médico
     # não muda a finalidade principal de logística, transporte, evento ou gás.
     contexto_saude = re.search(
-        r"\b(?:logistica portuaria|facilidades portuarias|transporte aereo|"
-        r"transporte de cargas|movimentacao de cargas|apoio a realizacao de eventos"
-        r"(?: esportivos)?)\b.{0,300}\b(?:residuos? de servicos? de saude|"
-        r"ambulancias?|equipamentos? medicos?)\b|"
-        r"\bfornecimento de gas\b.{0,220}\b(?:ressonancia magnetica|"
-        r"equipamentos? medicos?)\b",
+        r"\b(?:logistica portuaria|facilidades portuarias|apoio logistico|"
+        r"transporte aereo|transporte de cargas|movimentacao de cargas|"
+        r"apoio a realizacao de eventos(?: esportivos)?)\b.{0,450}\b"
+        r"(?:residuos?[^.]{0,100}servicos? de saude|ambulancias?|"
+        r"equipamentos? medicos?)\b|"
+        r"\b(?:aquisicao|fornecimento|compra)\b.{0,100}\bgas helio\b"
+        r".{0,250}\b(?:ressonancia magnetica|equipamentos? medicos?)\b",
+        texto,
+    )
+    contexto_alimento_animal = re.search(
+        r"\b(?:alimentos?|generos? alimenticios?|nutricao|alimentacao|"
+        r"racao|suplementacao)\b.{0,180}\b(?:animal|animais|equinos?|"
+        r"bovinos?|ovinos?|caprinos?|suinos?|aves|rebanho|zoologico|plantel)\b"
+        r"|\b(?:animal|animais|equinos?|bovinos?|ovinos?|caprinos?|suinos?|"
+        r"aves|rebanho|zoologico|plantel)\b.{0,180}\b(?:alimentos?|"
+        r"generos? alimenticios?|nutricao|alimentacao|racao|suplementacao)\b",
         texto,
     )
     if SAUDE_ODONTOLOGIA.search(texto) and not contexto_saude:

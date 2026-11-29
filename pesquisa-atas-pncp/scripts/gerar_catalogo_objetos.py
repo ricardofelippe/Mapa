@@ -1,6 +1,6 @@
 """Gera o catálogo alfabético de objetos a partir da base de consulta do PNCP.
 
-Entrada local: dados/atas_consulta.json
+Entrada local: dados/atas_classificacao.json
 Saída local: dados/catalogo_objetos.json
 
 As descrições originais são preservadas. Objetos só são agrupados quando
@@ -21,7 +21,7 @@ from typing import Any
 
 PASTA_PROJETO = Path(__file__).resolve().parents[1]
 PASTA_DADOS = PASTA_PROJETO / "dados"
-ARQUIVO_ENTRADA = PASTA_DADOS / "atas_consulta.json"
+ARQUIVO_ENTRADA = PASTA_DADOS / "atas_classificacao.json"
 ARQUIVO_SAIDA = PASTA_DADOS / "catalogo_objetos.json"
 
 

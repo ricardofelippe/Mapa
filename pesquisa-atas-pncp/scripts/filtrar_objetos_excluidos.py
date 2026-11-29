@@ -47,15 +47,22 @@ SAUDE_ODONTOLOGIA = re.compile(
     r"bolsas? de colostomia|proteses? odontologicas?|orteses? e proteses?"
     r"|produtos? para saude"
     # Serviços e procedimentos cujo próprio objeto é assistencial
-    r"|servicos? (?:medicos?|odontologicos?|hospitalares?|de saude)"
-    r"|consultas? (?:medicas?|odontologicas?)"
-    r"|exames? (?:clinicos?|medicos?|laboratoriais? clinicos?)"
-    r"|procedimentos? (?:medicos?|odontologicos?)"
-    r"|atendimento (?:medico|odontologico)"
-    r"|assistencia (?:medica|odontologica|a saude)"
+    r"|servicos? (?:medicos?|odontologicos?|hospitalares?|de saude|veterinarios?)"
+    r"|consultas? (?:medicas?|odontologicas?|veterinarias?)"
+    r"|exames? (?:clinicos?|medicos?|laboratoriais? clinicos?|veterinarios?)"
+    r"|procedimentos? (?:medicos?|odontologicos?|veterinarios?)"
+    r"|atendimento (?:medico|odontologico|veterinario)"
+    r"|assistencia (?:medica|odontologica|a saude|veterinaria)"
     r"|analises? clinicas?|diagnosticos? por imagem"
+    # Saúde animal: exigir associação explícita com bem ou serviço veterinário
+    r"|(?:materiais?|insumos?|equipamentos?|instrumentais?|produtos?)\s+veterinarios?"
+    r"|material(?:is)?\s+(?:de consumo\s+)?(?:de uso\s+)?veterinario"
+    r"|(?:clinicas?|hospitais?)\s+veterinarios?"
+    r"|medicina veterinaria|saude animal|servicos? veterinarios?"
     r"|fisioterapia|fonoaudiologia|radiologia|hemoterapia"
-    r"|cirurgias?|vacinas?|imunizacoes?|ambulancias?"
+    r"|cirurgias?|vacinas?|imunizacoes?"
+    # Ambulância só é objeto quando a contratação é do próprio serviço/bem
+    r"|servicos? de ambulancia|locacao de ambulancias?|contratacao de ambulancias?"
     r")\b"
 )
 
@@ -65,6 +72,11 @@ CONTEXTO_MEDICAMENTO = re.compile(
     r"|\bmedicamentos?\b.{0,100}\b(identificacao|etiquetas?|rotulos?)\b"
     r"|\btransporte\b.{0,180}\b(medicamentos?|farmacos?|remedios?)\b"
 )
+CONTEXTO_ALIMENTO_ANIMAL = re.compile(
+    r"\\b(?:generos? alimenticios?|alimentos?)\\b.{0,140}\\b(animais?|equinos?|bovinos?|ovinos?|caprinos?|suinos?|aves|rebanho|zoologico)\\b"
+    r"|\\b(animais?|equinos?|bovinos?|ovinos?|caprinos?|suinos?|aves|rebanho|zoologico)\\b.{0,140}\\b(?:generos? alimenticios?|alimentos?)\\b"
+)
+
 CONTEXTO_ALIMENTO = re.compile(
     r"\b(processamento|laboratorio|laboratorial|microbiologia|"
     r"engenharia|identidade|qualidade|auditoria|seguranca)\b.{0,100}\balimentos?\b"
@@ -87,12 +99,22 @@ def classificar_exclusao(descricao: Any) -> list[str]:
     motivos: list[str] = []
     if MEDICAMENTOS.search(texto) and not CONTEXTO_MEDICAMENTO.search(texto):
         motivos.append("medicamentos")
-    if ALIMENTOS.search(texto) and not CONTEXTO_ALIMENTO.search(texto):
+    if (
+        ALIMENTOS.search(texto)
+        and not CONTEXTO_ALIMENTO.search(texto)
+        and not CONTEXTO_ALIMENTO_ANIMAL.search(texto)
+    ):
         motivos.append("generos_alimenticios")
     # "resíduos de serviços de saúde" pode ser apenas contexto de contrato
     # de coleta/logística; não caracteriza, por si só, serviço assistencial.
     texto_saude = re.sub(r"\bresiduos? de servicos? de saude\b", " ", texto)
-    if SAUDE_ODONTOLOGIA.search(texto_saude):
+    # Menções em logística/transporte, apoio a eventos ou fornecimento de gás
+    # não transformam o objeto principal em contratação de serviço de saúde.
+    contexto_saude = re.search(
+        r"\\b(logistica|transporte|movimentacao de cargas|fornecimento de gas|"
+        r"gas helio|apoio a realizacao de eventos|eventos esportivos)\\b", texto_saude
+    )
+    if SAUDE_ODONTOLOGIA.search(texto_saude) and not contexto_saude:
         motivos.append("saude_odontologia")
     return motivos
 
@@ -162,7 +184,9 @@ def main() -> int:
                 "Excluir a ata inteira quando o objeto indicar medicamentos/fármacos/remédios.",
                 "Excluir a ata inteira quando o objeto indicar gêneros alimentícios/alimentos/víveres/hortifrutigranjeiros.",
                 "Não excluir menções meramente contextuais a medicamentos ou alimentos.",
-                "Excluir a ata inteira quando o objeto efetivo envolver materiais, insumos, equipamentos ou serviços de saúde/odontologia, incluindo consultas, exames, procedimentos e atendimento médico/odontológico.",
+                "Excluir a ata inteira quando o objeto efetivo envolver materiais, insumos, equipamentos ou serviços de saúde humana, odontologia ou saúde veterinária.",
+                "Não confundir alimentos destinados a animais com gêneros alimentícios para consumo humano.",
+                "Não excluir menções contextuais a ambulâncias, logística, transporte de cargas ou fornecimento de gases industriais.",
                 "Não excluir apenas por menção contextual a hospital, unidade de saúde, laboratório ou atendimento.",
                 "Preservar integralmente a base original.",
             ],

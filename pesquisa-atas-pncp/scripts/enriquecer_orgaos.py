@@ -152,14 +152,10 @@ def consultar_unidades(sessao: requests.Session, cnpj: str) -> list[dict[str, An
 
 def validar_e_organizar(cnpj_consultado: str, unidades: list[dict[str, Any]]) -> dict[str, Any]:
     if not unidades:
-        return {
-            "cnpj": cnpj_consultado,
-            "razaoSocial": None,
-            "esferaId": None,
-            "quantidadeUnidades": 0,
-            "unidades": [],
-            "observacao": "Endpoint retornou lista vazia.",
-        }
+        raise ValueError(
+            "O endpoint retornou lista vazia; não é possível classificar o órgão. "
+            "O CNPJ permanecerá pendente para nova tentativa ou análise."
+        )
 
     identificacoes = set()
     cnpjs_retornados = set()

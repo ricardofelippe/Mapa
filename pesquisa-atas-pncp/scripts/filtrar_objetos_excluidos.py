@@ -37,12 +37,12 @@ ALIMENTOS = re.compile(
 # de saúde como objeto. Instituições, destinatários e referências contextuais
 # (ex.: Conselho de Odontologia; resíduos de serviços de saúde) não bastam.
 SAUDE_ODONTOLOGIA = re.compile(
-    r"\\b("
+    r"\b("
     # Bens médico-hospitalares, clínicos e odontológicos
     r"(?:materiais?|insumos?|equipamentos?|instrumentais?|produtos?)"
-    r"\\s+(?:medico(?:s)?[- ]hospitalar(?:es)?|hospitalar(?:es)?|"
+    r"\s+(?:medico(?:s)?[- ]hospitalar(?:es)?|hospitalar(?:es)?|"
     r"medico(?:s)?|odontologicos?|clinicos?|de uso em saude)"
-    r"|material(?:is)?\\s+(?:de consumo\\s+)?odontologico(?:s)?"
+    r"|material(?:is)?\s+(?:de consumo\s+)?odontologico(?:s)?"
     r"|luvas? hospitalares?|cateteres?|sondas?|canulas?|curativos?|"
     r"bolsas? de colostomia|proteses? odontologicas?|orteses? e proteses?"
     r"|produtos? para saude"
@@ -56,7 +56,7 @@ SAUDE_ODONTOLOGIA = re.compile(
     r"|analises? clinicas?|diagnosticos? por imagem"
     r"|fisioterapia|fonoaudiologia|radiologia|hemoterapia"
     r"|cirurgias?|vacinas?|imunizacoes?|ambulancias?"
-    r")\\b"
+    r")\b"
 )
 
 # A palavra aparece como contexto, não como objeto adquirido.
@@ -91,7 +91,7 @@ def classificar_exclusao(descricao: Any) -> list[str]:
         motivos.append("generos_alimenticios")
     # "resíduos de serviços de saúde" pode ser apenas contexto de contrato
     # de coleta/logística; não caracteriza, por si só, serviço assistencial.
-    texto_saude = re.sub(r"\\bresiduos? de servicos? de saude\\b", " ", texto)
+    texto_saude = re.sub(r"\bresiduos? de servicos? de saude\b", " ", texto)
     if SAUDE_ODONTOLOGIA.search(texto_saude):
         motivos.append("saude_odontologia")
     return motivos

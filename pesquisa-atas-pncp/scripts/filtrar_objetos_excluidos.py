@@ -73,8 +73,8 @@ CONTEXTO_MEDICAMENTO = re.compile(
     r"|\btransporte\b.{0,180}\b(medicamentos?|farmacos?|remedios?)\b"
 )
 CONTEXTO_ALIMENTO_ANIMAL = re.compile(
-    r"\b(?:generos? alimenticios?|alimentos?)\\b.{0,140}\\b(animais?|equinos?|bovinos?|ovinos?|caprinos?|suinos?|aves|rebanho|zoologico)\\b"
-    r"|\\b(animais?|equinos?|bovinos?|ovinos?|caprinos?|suinos?|aves|rebanho|zoologico)\\b.{0,140}\\b(?:generos? alimenticios?|alimentos?)\\b"
+    r"\b(?:generos? alimenticios?|alimentos?)\b.{0,140}\b(animais?|equinos?|bovinos?|ovinos?|caprinos?|suinos?|aves|rebanho|zoologico)\b"
+    r"|\b(animais?|equinos?|bovinos?|ovinos?|caprinos?|suinos?|aves|rebanho|zoologico)\b.{0,140}\b(?:generos? alimenticios?|alimentos?)\b"
 )
 
 CONTEXTO_ALIMENTO = re.compile(

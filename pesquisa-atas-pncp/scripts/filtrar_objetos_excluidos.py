@@ -73,8 +73,12 @@ CONTEXTO_MEDICAMENTO = re.compile(
     r"|\btransporte\b.{0,180}\b(medicamentos?|farmacos?|remedios?)\b"
 )
 CONTEXTO_ALIMENTO_ANIMAL = re.compile(
-    r"\b(?:generos? alimenticios?|alimentos?)\b.{0,140}\b(animais?|equinos?|bovinos?|ovinos?|caprinos?|suinos?|aves|rebanho|zoologico)\b"
-    r"|\b(animais?|equinos?|bovinos?|ovinos?|caprinos?|suinos?|aves|rebanho|zoologico)\b.{0,140}\b(?:generos? alimenticios?|alimentos?)\b"
+    r"\b(?:generos? alimenticios?|alimentos?|nutricao|alimentacao|racao|"
+    r"suplementacao)\b.{0,180}\b(animais?|equinos?|bovinos?|ovinos?|caprinos?|"
+    r"suinos?|aves|rebanho|zoologico|plantel)\b"
+    r"|\b(animais?|equinos?|bovinos?|ovinos?|caprinos?|suinos?|aves|rebanho|"
+    r"zoologico|plantel)\b.{0,180}\b(?:generos? alimenticios?|alimentos?|"
+    r"nutricao|alimentacao|racao|suplementacao)\b"
 )
 
 CONTEXTO_ALIMENTO = re.compile(
@@ -105,21 +109,19 @@ def classificar_exclusao(descricao: Any) -> list[str]:
         and not CONTEXTO_ALIMENTO_ANIMAL.search(texto)
     ):
         motivos.append("generos_alimenticios")
-    # "resíduos de serviços de saúde" pode ser apenas contexto de contrato
-    # de coleta/logística; não caracteriza, por si só, serviço assistencial.
-    texto_saude = re.sub(r"\bresiduos? de servicos? de saude\b", " ", texto)
-    # Menções em logística/transporte, apoio a eventos ou fornecimento de gás
-    # não transformam o objeto principal em contratação de serviço de saúde.
+    # Exceções de contexto são avaliadas sobre a descrição original normalizada.
+    # A menção acessória a resíduos de saúde, ambulância ou equipamento médico
+    # não muda a finalidade principal de logística, transporte, evento ou gás.
     contexto_saude = re.search(
         r"\b(?:logistica portuaria|facilidades portuarias|transporte aereo|"
         r"transporte de cargas|movimentacao de cargas|apoio a realizacao de eventos"
-        r"(?: esportivos)?)\b.{0,220}\b(?:residuos? de servicos? de saude|"
+        r"(?: esportivos)?)\b.{0,300}\b(?:residuos? de servicos? de saude|"
         r"ambulancias?|equipamentos? medicos?)\b|"
-        r"\bfornecimento de gas\b.{0,180}\b(?:ressonancia magnetica|"
+        r"\bfornecimento de gas\b.{0,220}\b(?:ressonancia magnetica|"
         r"equipamentos? medicos?)\b",
-        texto_saude,
+        texto,
     )
-    if SAUDE_ODONTOLOGIA.search(texto_saude) and not contexto_saude:
+    if SAUDE_ODONTOLOGIA.search(texto) and not contexto_saude:
         motivos.append("saude_odontologia")
     return motivos
 

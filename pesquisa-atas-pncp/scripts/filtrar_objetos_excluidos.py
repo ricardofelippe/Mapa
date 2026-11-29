@@ -107,7 +107,6 @@ def classificar_exclusao(descricao: Any) -> list[str]:
         ALIMENTOS.search(texto)
         and not CONTEXTO_ALIMENTO.search(texto)
         and not CONTEXTO_ALIMENTO_ANIMAL.search(texto)
-        and not contexto_alimento_animal
     ):
         motivos.append("generos_alimenticios")
     # Exceções de contexto são avaliadas sobre a descrição original normalizada.
@@ -121,15 +120,6 @@ def classificar_exclusao(descricao: Any) -> list[str]:
         r"equipamentos? medicos?)\b|"
         r"\b(?:aquisicao|fornecimento|compra)\b.{0,100}\bgas helio\b"
         r".{0,250}\b(?:ressonancia magnetica|equipamentos? medicos?)\b",
-        texto,
-    )
-    contexto_alimento_animal = re.search(
-        r"\b(?:alimentos?|generos? alimenticios?|nutricao|alimentacao|"
-        r"racao|suplementacao)\b.{0,180}\b(?:animal|animais|equinos?|"
-        r"bovinos?|ovinos?|caprinos?|suinos?|aves|rebanho|zoologico|plantel)\b"
-        r"|\b(?:animal|animais|equinos?|bovinos?|ovinos?|caprinos?|suinos?|"
-        r"aves|rebanho|zoologico|plantel)\b.{0,180}\b(?:alimentos?|"
-        r"generos? alimenticios?|nutricao|alimentacao|racao|suplementacao)\b",
         texto,
     )
     if SAUDE_ODONTOLOGIA.search(texto) and not contexto_saude:

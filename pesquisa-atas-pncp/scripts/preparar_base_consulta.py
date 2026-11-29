@@ -95,13 +95,13 @@ def ler_data(valor: Any, campo: str, identificador: str) -> date:
 
 def salvar_atomico(caminho: Path, documento: dict[str, Any]) -> None:
     caminho.parent.mkdir(parents=True, exist_ok=True)
-    conteudo = json.dumps(documento, ensure_ascii=False, indent=2) + "\\n"
+    conteudo = json.dumps(documento, ensure_ascii=False, indent=2) + "\n"
     fd, nome_temp = tempfile.mkstemp(
         prefix=f".{caminho.stem}_", suffix=".tmp", dir=caminho.parent
     )
     temporario = Path(nome_temp)
     try:
-        with os.fdopen(fd, "w", encoding="utf-8", newline="\\n") as arquivo:
+        with os.fdopen(fd, "w", encoding="utf-8", newline="\n") as arquivo:
             arquivo.write(conteudo)
             arquivo.flush()
             os.fsync(arquivo.fileno())
@@ -222,10 +222,10 @@ def preparar_base() -> dict[str, Any]:
 def main() -> int:
     try:
         preparar_base()
-        print("\\nBASE DE CONSULTA PREPARADA COM SUCESSO.")
+        print("\nBASE DE CONSULTA PREPARADA COM SUCESSO.")
         return 0
     except (OSError, ValueError, json.JSONDecodeError) as erro:
-        print(f"\\nERRO: {type(erro).__name__}: {erro}", file=sys.stderr)
+        print(f"\nERRO: {type(erro).__name__}: {erro}", file=sys.stderr)
         print("Nenhuma base de consulta nova foi confirmada.", file=sys.stderr)
         return 1
 

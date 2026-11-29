@@ -17,9 +17,9 @@ import requests
 ROOT = Path(__file__).resolve().parents[1]
 ENTRADA = ROOT / "dados" / "atas_classificacao.json"
 SAIDA = ROOT / "dados" / "itens_contratacoes_amostra.json"
-BASE = "https://pncp.gov.br/api/consulta/v1"
+BASE = "https://pncp.gov.br/api/consulta"
 TIMEOUT = (15, 60)
-INTERVALO = 0.25
+INTERVALO = 1.0
 PADRAO = re.compile(r"^(?P<cnpj>\d{14})-1-(?P<sequencial>\d{1,6})/(?P<ano>\d{4})$")
 
 def carregar_compras() -> list[dict[str, Any]]:
@@ -65,12 +65,28 @@ def requisitar_itens(compra: dict[str, Any], sessao: requests.Session) -> tuple[
     todos: list[dict[str, Any]] = []
     paginas = 0
     while True:
-        resposta = sessao.get(
-            url,
-            params={"pagina": pagina, "tamanhoPagina": 100},
-            headers={"Accept": "application/json"},
-            timeout=TIMEOUT,
-        )
+        resposta = None
+        for tentativa in range(1, 4):
+            try:
+                resposta = sessao.get(
+                    url,
+                    params={"pagina": pagina, "tamanhoPagina": 100},
+                    headers={
+                        "Accept": "application/json",
+                        "User-Agent": "PesquisaAtasPNCP/1.0",
+                    },
+                    timeout=TIMEOUT,
+                )
+                if resposta.status_code not in (429, 500, 502, 503, 504):
+                    break
+                if tentativa < 3:
+                    time.sleep(2 ** tentativa)
+            except requests.ConnectionError:
+                if tentativa == 3:
+                    raise
+                time.sleep(2 ** tentativa)
+        if resposta is None:
+            raise requests.ConnectionError("Não foi possível estabelecer conexão com o PNCP.")
         if resposta.status_code == 204:
             break
         resposta.raise_for_status()
@@ -102,7 +118,7 @@ def requisitar_itens(compra: dict[str, Any], sessao: requests.Session) -> tuple[
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="Consulta itens PNCP para uma amostra de contratações vinculadas às atas.")
-    parser.add_argument("--limite", type=int, default=30, help="Número máximo de contratações únicas no piloto (padrão: 30).")
+    parser.add_argument("--limite", type=int, default=5, help="Número máximo de contratações únicas no teste (padrão: 5).")
     parser.add_argument("--pausa", type=float, default=INTERVALO, help="Pausa entre contratações, em segundos.")
     parser.add_argument("--substituir", action="store_true", help="Permite substituir a saída anterior do piloto.")
     args = parser.parse_args()

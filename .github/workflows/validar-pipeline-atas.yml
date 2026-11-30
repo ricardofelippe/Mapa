@@ -1,0 +1,37 @@
+name: Validar pipeline PNCP
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "pesquisa-atas-pncp/scripts/**"
+      - "pesquisa-atas-pncp/tests/**"
+      - ".github/workflows/validar-pipeline-atas.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "pesquisa-atas-pncp/scripts/**"
+      - "pesquisa-atas-pncp/tests/**"
+      - ".github/workflows/validar-pipeline-atas.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  testes:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: pesquisa-atas-pncp
+    steps:
+      - name: Obter repositório
+        uses: actions/checkout@v4
+      - name: Preparar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Verificar sintaxe dos scripts
+        run: python -m compileall -q scripts
+      - name: Executar testes automatizados
+        run: python -m unittest discover -s tests -v

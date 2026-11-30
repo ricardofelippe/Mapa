@@ -101,6 +101,38 @@ GRUPOS: dict[str, dict[str, Any]] = {
             r"\bfita adesiva\b",
         ],
     },
+# Exclusões pontuais identificadas na primeira revisão dos 786 resultados.
+# Aplicadas apenas ao grupo correspondente; não excluem a ata da base.
+EXCLUSOES: dict[str, list[str]] = {
+    "combustiveis": [
+        r"\bmotorizacao diesel\b",
+        r"\bmanutencao de motores?\b",
+        r"\bveiculos?\b.{0,100}\b(?:diesel|gasolina|etanol)\b",
+        r"\bcaminhonetes?\b.{0,100}\b(?:diesel|gasolina|etanol)\b",
+    ],
+    "aquisicao_veiculos": [
+        r"\b(?:manutencao|troca de pneus?|pneus?)\b",
+        r"\bfretamento\b",
+        r"\btransporte de passageiros\b",
+        r"\blocacao de veiculos?\b",
+        r"\bprograma nacional de maquinas,? equipamentos e veiculos\b",
+    ],
+    "mobiliario": [
+        r"\bmateriais? para a confeccao de armarios\b",
+        r"\bservico de locacao de mobiliario\b",
+        r"\blocacao de mobiliario\b",
+        r"\blocacao diaria de cadeiras\b",
+        r"\bmanutencao corretiva de carteiras escolares\b",
+        r"\bservicos? de buffet\b.{0,120}\blocacao de mobiliario\b",
+    ],
+    "material_expediente": [
+        r"\bbrindes? personalizados?\b",
+        r"\bfragmentadora de papel\b",
+        r"\btelevisor\b.{0,100}\bfragmentadora de papel\b",
+        r"\bpasta institucional confeccionada\b",
+    ],
+}
+
 }
 
 def compilar() -> dict[str, list[tuple[str, re.Pattern[str]]]]:
@@ -123,6 +155,7 @@ def executar() -> int:
     resultados: list[dict[str, Any]] = []
     contagem: Counter[str] = Counter()
     sem_descricao = 0
+    excluidas_por_grupo: Counter[str] = Counter()
 
     for registro in registros:
         if not isinstance(registro, dict):
@@ -135,6 +168,9 @@ def executar() -> int:
         grupos: list[dict[str, str]] = []
         for gid, padroes in regras.items():
             evidencias = [p for p, regex in padroes if regex.search(texto)]
+            if evidencias and any(re.search(p, texto) for p in EXCLUSOES.get(gid, [])):
+                excluidas_por_grupo[gid] += 1
+                evidencias = []
             if evidencias:
                 grupos.append({
                     "id": gid,
@@ -160,7 +196,8 @@ def executar() -> int:
             "atasComCorrespondencia": len(resultados),
             "atasSemCorrespondencia": len(registros) - len(resultados),
             "registrosSemDescricao": sem_descricao,
-            "criterio": "Busca lexical inicial por seis grupos prioritários; uma ata pode pertencer a mais de um grupo.",
+            "criterio": "Busca lexical em seis grupos prioritários, com exclusões pontuais para falsos positivos observados; uma ata pode pertencer a mais de um grupo.",
+            "exclusoesAplicadasPorGrupo": dict(excluidas_por_grupo),
             "naoConsultaApi": True,
             "naoAlteraBaseOriginal": True,
         },
@@ -198,6 +235,10 @@ def executar() -> int:
     print("Resultados por grupo:")
     for gid, dados in GRUPOS.items():
         print(f"  {dados['nome']}: {contagem[gid]:,}")
+    if excluidas_por_grupo:
+        print("Correspondências removidas por exclusão pontual:")
+        for gid, qtd in excluidas_por_grupo.items():
+            print(f"  {GRUPOS[gid]['nome']}: {qtd:,}")
     print(f"\nJSON: {SAIDA_JSON}")
     print(f"CSV:  {SAIDA_CSV}")
     print("A mesma ata pode aparecer em mais de um grupo.")

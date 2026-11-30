@@ -134,8 +134,8 @@ REGRAS: dict[str, dict[str, list[str]]] = {
         ],
         "exclusoes": [
             r"materiais? (?:medicos|hospitalares|odontologicos|laboratoriais)",
-            r"medicamentos?", r"materiais? de limpeza", r"produtos? de limpeza",
-            r"materiais? de construcao", r"cimento", r"tintas?",
+            r"\\bmedicamentos?\\b", r"materiais? de limpeza", r"produtos? de limpeza",
+            r"materiais? de construcao", r"\\bcimento\\b", r"\\btintas?\\b",
             r"brindes? personalizados?", r"fragmentadoras? de papel",
             r"servicos? de impressao", r"servicos? de processamento de dados",
             r"transporte de mudancas?",
@@ -155,57 +155,63 @@ def compilar() -> dict[str, dict[str, list[re.Pattern[str]]]]:
         for grupo, regras in REGRAS.items()
     }
 
-def avaliar(texto: str, regras: dict[str, list[re.Pattern[str]]]) -> dict[str, Any]:
+def avaliar(
+    texto: str,
+    regras: dict[str, list[re.Pattern[str]]],
+    grupo: str,
+) -> dict[str, Any]:
     exclusoes = [p.pattern for p in regras["exclusoes"] if p.search(texto)]
     diretas = [p.pattern for p in regras["diretas"] if p.search(texto)]
     parciais = [p.pattern for p in regras["parciais"] if p.search(texto)]
 
-    # Serviços que apenas mencionam o bem não são tratados como aquisição.
+    # Detecta serviços acessórios ou autônomos; gerenciamento de frota é,
+    # por si, o objeto de interesse do grupo correspondente.
     termos_servico = re.search(
         r"\\b(?:contratacao|prestacao) de servicos? (?:continuados? )?"
         r"(?:de )?(?:manutencao|reparo|conserto|locacao|aluguel|transporte|"
         r"lavagem|limpeza|gerenciamento)\\b", texto
     )
-    # Sinais de objetos de outras famílias indicam objeto misto.
+    servico_incompativel = bool(termos_servico) and grupo != "Gerenciamento de frotas"
+
     familias = {
         "Combustíveis": r"\\b(?:combustivel|gasolina|etanol|diesel)\\b",
         "Aquisição de veículos": r"\\b(?:veiculos?|automoveis?|caminhoes?|onibus|ambulancias?)\\b",
-        "Informática": r"\\b(?:computadores?|notebooks?|informatica|softwares?|impressoras?|servidores?)\\b",
+        "Informática": r"\\b(?:computadores?|notebooks?|informatica|softwares?|impressoras?|servidores?|tecnologia da informacao)\\b",
         "Mobiliário": r"\\b(?:mobiliario|moveis?|mesas?|cadeiras?|armarios?|poltronas?)\\b",
         "Material de expediente": r"\\b(?:expediente|papelaria|canetas?|envelopes?|papel sulfite)\\b",
-        "Gerenciamento de frotas": r"\\b(?:gerenciamento de frotas?|gestao de frotas?)\\b",
+        "Gerenciamento de frotas": r"\\b(?:gerenciamento de frotas?|gestao de frotas?|controle de frotas?)\\b",
     }
     outras_familias = [
         nome for nome, padrao in familias.items()
-        if re.search(padrao, texto)
+        if nome != grupo and re.search(padrao, texto)
     ]
 
-    if diretas and (exclusoes or termos_servico):
+    if diretas and (exclusoes or servico_incompativel):
         return {
             "compatibilidade": "Objeto misto / serviço / revisar",
             "prioridade": "Média",
             "motivos": [
-                "Há expressão de aquisição compatível, mas o objeto também contém exclusão ou atividade de serviço.",
-                "Revisar o objeto e os itens antes de considerar aderência.",
+                "Há expressão direta do grupo, mas também exclusão ou serviço que exige conferência.",
+                "Revisar o objeto e, quando disponível, os itens da ata.",
             ],
             "evidencias": diretas + exclusoes,
         }
-    if exclusoes or termos_servico:
+    if exclusoes or servico_incompativel:
         return {
             "compatibilidade": "Incompatível ou serviço não confirmado",
             "prioridade": "Baixa",
             "motivos": [
-                "O objeto indica exclusão ou serviço, sem comprovar aquisição do grupo-alvo."
+                "O objeto indica exclusão ou serviço sem comprovar aquisição/fornecimento do grupo-alvo."
             ],
             "evidencias": exclusoes + parciais,
         }
-    if diretas and len(outras_familias) > 1:
+    if diretas and outras_familias and grupo != "Gerenciamento de frotas":
         return {
-            "compatibilidade": "Objeto misto / revisar",
+            "compatibilidade": "Objeto com múltiplas famílias / revisar",
             "prioridade": "Média",
             "motivos": [
-                "O objeto contém sinais de mais de uma família de materiais ou serviços.",
-                "A descrição geral não permite confirmar que o grupo seja o objeto predominante.",
+                "O objeto contém evidência direta do grupo e menção a outra família de interesse.",
+                "A descrição geral não permite confirmar a predominância do grupo; conferir os itens."
             ],
             "evidencias": diretas + outras_familias,
         }
@@ -214,7 +220,7 @@ def avaliar(texto: str, regras: dict[str, list[re.Pattern[str]]]) -> dict[str, A
             "compatibilidade": "Direta",
             "prioridade": "Alta",
             "motivos": [
-                "Há descrição explícita de aquisição/fornecimento compatível, sem sinal de serviço ou objeto misto nas regras atuais."
+                "Há descrição explícita compatível com o grupo, sem exclusão ou sinal de objeto misto nas regras atuais."
             ],
             "evidencias": diretas,
         }
@@ -223,7 +229,7 @@ def avaliar(texto: str, regras: dict[str, list[re.Pattern[str]]]) -> dict[str, A
             "compatibilidade": "Parcial / revisar",
             "prioridade": "Média",
             "motivos": [
-                "Há termos relacionados, mas não há confirmação explícita de aquisição/fornecimento do grupo-alvo."
+                "Há termos relacionados, mas não há confirmação suficiente do objeto específico."
             ],
             "evidencias": parciais,
         }
@@ -279,7 +285,7 @@ def executar() -> int:
                     "motivos": ["Grupo sem regra específica cadastrada."], "evidencias": [],
                 }
             else:
-                avaliacao = avaliar(texto, regra)
+                avaliacao = avaliar(texto, regra, nome)
             avaliacoes.append({
                 "grupo": nome,
                 **avaliacao,

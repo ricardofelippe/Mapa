@@ -133,8 +133,6 @@ EXCLUSOES: dict[str, list[str]] = {
     ],
 }
 
-}
-
 def compilar() -> dict[str, list[tuple[str, re.Pattern[str]]]]:
     return {
         gid: [(p, re.compile(p)) for p in dados["padroes"]]

@@ -88,7 +88,33 @@ Para cada item ou vínculo, manter separadas:
 
 Exemplo simples: um aparelho de ar-condicionado é classificado como equipamento de climatização; a instalação ou manutenção é registrada como serviço associado. A natureza não deve alterar a família do bem.
 
-## 7. Próxima evolução
+## 7. Primeiro teste de enquadramento
+
+A tabela abaixo usa descrições recorrentes da base para testar a organização. Os enquadramentos são provisórios e servem para revelar lacunas; não representam classificação aplicada.
+
+| Descrição encontrada | Enquadramento de trabalho | Observação |
+|---|---|---|
+| Serviço Engenharia | F18 — Engenharia, obras e manutenção predial | Manter como grupo amplo inicialmente; separar especialidades depois, se necessário. |
+| Manutenção / Reforma Predial | F18 — Engenharia, obras e manutenção predial | Abrange manutenção e reforma de edificações. |
+| Locação bens móveis | F20 — Locação e disponibilização de bens | Natureza de locação separada da família do bem locado. |
+| Manutenção de bombas e moto-bombas | F19 — Manutenção técnica de equipamentos e sistemas | Serviço associado a equipamento; não classificar como material hidráulico. |
+| Instalação / Manutenção — Câmara Fria | F19 — Manutenção técnica de equipamentos e sistemas | O equipamento pode continuar em refrigeração; instalação/manutenção é serviço. |
+| Lixa | F07 — Construção e infraestrutura (provisório) | Confirmar uso e contexto; pode exigir classificação própria de abrasivos se houver volume. |
+| Fita adesiva | F05 — Expediente, papelaria e consumo (provisório) | Manter categoria abrangente até haver evidência para subdividir. |
+| Parafuso | F07 — Construção e infraestrutura (provisório) | A aplicação pode variar; descrição genérica pode exigir contexto. |
+| Sofá | F04 — Mobiliário e utensílios | Enquadramento direto como mobiliário. |
+| Módulo Habitacional | Pendente | Pode envolver estrutura, fornecimento, locação ou instalação; não forçar enquadramento sem descrição completa. |
+| Cateter periférico / Seringa | Fora do escopo aprovado | Itens de saúde humana não devem ser reintroduzidos na classificação; avaliar exclusão no nível do item. |
+
+### Resultado do teste inicial
+
+- F18, F19 e F20 parecem úteis como grupos de trabalho e justificam continuar testando sua separação.
+- A natureza da contratação precisa permanecer separada da classificação do bem ou serviço.
+- Materiais genéricos como lixa e parafuso podem exigir contexto; não convém criar subclasses apenas pela frequência.
+- Itens de saúde exigem aplicação explícita do filtro também no nível do item.
+- Módulos habitacionais e outros objetos compostos devem permanecer pendentes até haver informação suficiente.
+
+## 8. Próxima evolução
 
 A evolução será feita em pequenos ciclos:
 
@@ -98,7 +124,7 @@ A evolução será feita em pequenos ciclos:
 4. Revisar as sugestões automáticas por amostras e grupos, sem aplicação em massa.
 5. Atualizar o arquivo JSON operacional somente depois de estabilizar os primeiros ajustes.
 
-## 8. Salvaguardas
+## 9. Salvaguardas
 
 - Esta matriz é um esboço de trabalho, não uma taxonomia definitiva.
 - Nenhuma sugestão foi validada ou aplicada por esta revisão.

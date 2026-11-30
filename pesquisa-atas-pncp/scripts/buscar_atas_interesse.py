@@ -101,6 +101,8 @@ GRUPOS: dict[str, dict[str, Any]] = {
             r"\bfita adesiva\b",
         ],
     },
+}
+
 # Exclusões pontuais identificadas na primeira revisão dos 786 resultados.
 # Aplicadas apenas ao grupo correspondente; não excluem a ata da base.
 EXCLUSOES: dict[str, list[str]] = {

@@ -4,6 +4,7 @@ Projeto independente hospedado em subdiretório do repositório `ricardofelippe/
 
 ## Estrutura
 - `index.html`: página inicial.
+- `oportunidades.html`: painel de triagem, filtros e ordenação; carrega localmente `dados/atas_priorizadas.json`.
 - `pdc.html`: Plano de Continuidade (documento mestre).
 - `assets/style.css`: identidade visual.
 - `docs/`: documentação técnica e versões PDF do PDC.

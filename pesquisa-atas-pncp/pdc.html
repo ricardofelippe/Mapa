@@ -963,12 +963,26 @@
 </ul>
 <h3>46.2. Decisão recomendada</h3>
 <p>Não encerrar ainda a validação. A próxima revisão deve corrigir a precedência das regras: evidência direta do grupo combinada com exclusão de outra família deve resultar em objeto misto/Média, não Baixa; menções acessórias a materiais dentro de contratação de serviço (eventos, transporte, outsourcing etc.) não devem gerar Alta sem evidência de aquisição autônoma ou fornecimento do grupo. Preservar o grupo Gerenciamento de frotas como exceção temática. Depois de uma execução final, se os casos amostrados estiverem coerentes, congelar regras e avançar para a interface de oportunidades.</p>
-</section><section class="pdc-section" id="historico"><h2>16. Histórico de versões</h2><table class="history"><thead><tr><th>VERSÃO</th><th>DATA</th><th>ALTERAÇÃO</th><th>ESTADO</th></tr></thead><tbody>
-<tr><td>5.43</td><td>30/11/2026</td><td>Analisa JSON da quarta execução (307 Alta/311 Média/34 Revisar/88 Baixa); identifica serviço com menção acessória e falso negativo em objeto misto.</td><td>Vigente</td></tr>
+</section><section class="pdc-section" id="encerramento-triagem-interface-v544"><h2>47. Encerramento da fase de triagem e início da interface — versão 5.44</h2>
+<p>Em 30/11/2026 foi tomada a decisão de encerrar a fase de refinamento lexical do classificador e iniciar a interface de oportunidades. O classificador permanece como mecanismo de triagem heurística, não como prova de compatibilidade, probabilidade de adesão ou decisão administrativa. Resultados conhecidos da última execução: 728 atas, 740 vínculos; 307 Alta, 311 Média, 34 Revisar e 88 Baixa. As limitações qualitativas registradas na seção 46 permanecem conhecidas; não foi executada uma nova rodada de regras para tentar obter uma classificação perfeita.</p>
+<h3>47.1. Interface publicada</h3>
+<p>Criado <code>oportunidades.html</code>, acessível a partir da página inicial. A primeira versão permite carregar localmente <code>dados/atas_priorizadas.json</code>, pesquisar por número/órgão/objeto, filtrar por grupo, prioridade e prazo de vigência, ordenar primeiro pela prioridade temática e depois pelo menor prazo restante, e visualizar adesão, validade registrada na consulta, data final, quantidade registrada quando disponível, data de consulta e justificativas.</p>
+<p>O JSON é lido no próprio navegador por seleção de arquivo; não é enviado a servidor nem armazenado pelo site. Como a pasta <code>dados/</code> permanece excluída do Git pelo <code>.gitignore</code>, a interface não tenta buscar dados automaticamente no GitHub Pages. O usuário precisa selecionar o JSON local gerado pelo script.</p>
+<h3>47.2. Limites e salvaguardas</h3>
+<ul>
+<li>“Alta/Média/Revisar/Baixa” expressa prioridade de triagem temática, não probabilidade de conseguir adesão.</li>
+<li>O indicador de prazo é recalculado no navegador a partir da data final informada no arquivo; o campo “validade na consulta” reflete a última consulta gravada e pode estar desatualizado.</li>
+<li>Antes de qualquer decisão, consultar novamente a ata, o PNCP e o órgão gerenciador. A possibilidade de adesão depende também das condições legais e administrativas aplicáveis.</li>
+<li>Quantidade registrada só aparece quando fornecida pela fonte; não estimar saldo, consumo ou quantitativo remanescente.</li>
+<li>A interface apresenta dados por ata e os grupos associados; quando uma ata se relaciona a mais de um grupo, cada avaliação é exibida como etiqueta.</li>
+</ul>
+<h3>47.3. Próxima etapa de desenvolvimento</h3>
+<p>O usuário deve atualizar o clone local via GitHub Desktop (Fetch origin e Pull origin), abrir o GitHub Pages e testar a página <code>oportunidades.html</code>, selecionar o arquivo <code>dados/atas_priorizadas.json</code> e validar filtros, ordenação e cartões. Próximas melhorias, após o teste: corrigir eventuais diferenças de esquema; incluir link direto à ata/documentos oficiais quando o identificador/URL estiver disponível; aprimorar ordenação por grupo selecionado; e planejar atualização de dados sem publicar arquivos locais ignorados. Não criar backend nem banco de dados nesta fase.</p></section><section class="pdc-section" id="historico"><h2>16. Histórico de versões</h2><table class="history"><thead><tr><th>VERSÃO</th><th>DATA</th><th>ALTERAÇÃO</th><th>ESTADO</th></tr></thead><tbody>
+<tr><td>5.44</td><td>30/11/2026</td><td>Encerra a triagem heurística como versão inicial e publica interface de oportunidades com carregamento local do JSON, filtros e ordenação.</td><td>Vigente</td></tr>
+<tr><td>5.43</td><td>30/11/2026</td><td>Analisa JSON da quarta execução; registra serviço com menção acessória e falso negativo em objeto misto.</td><td>Histórico</td></tr>
 <tr><td>5.42</td><td>30/11/2026</td><td>Registra quarta execução: 728 atas/740 vínculos; 307 Alta, 311 Média, 34 Revisar e 88 Baixa.</td><td>Histórico</td></tr>
 <tr><td>5.41</td><td>30/11/2026</td><td>Registra análise da terceira execução e ajustes pontuais em aquisições e serviços integrados.</td><td>Histórico</td></tr>
 <tr><td>5.40</td><td>30/11/2026</td><td>Corrige expressões regulares, tratamento de gerenciamento de frotas e objetos mistos; amplia TIC.</td><td>Histórico</td></tr>
-<tr><tr><td>5.39</td><td>30/11/2026</td><td>Registra segunda execução: 728 atas/740 vínculos; prioridade alta reduzida para 309.</td><td>Histórico</td></tr>
 </tbody></table><p>Manter no máximo cinco registros no histórico resumido. O limite não se aplica ao conteúdo vigente nem às decisões detalhadas.</p></section>
-<div class="pdc-footer"><span>PESQUISA DE ATAS · PNCP</span><span>PDC v5.43 · 30/11/2026 · Documento vivo</span></div></main>
+<div class="pdc-footer"><span>PESQUISA DE ATAS · PNCP</span><span>PDC v5.44 · 30/11/2026 · Documento vivo</span></div></main>
 <footer><div class="footer-brand"><span class="brand-mark">PN</span><strong>Pesquisa de Atas · PNCP</strong></div><p><a href="index.html">Voltar à página inicial</a></p><small>Documento de continuidade. Verifique sempre a versão vigente no repositório.</small></footer></body></html>

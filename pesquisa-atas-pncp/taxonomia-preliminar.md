@@ -1,6 +1,6 @@
 # Taxonomia preliminar de objetos — PNCP
 
-**Versão:** 0.3  
+**Versão:** 0.4  
 **Data:** 30/11/2026  
 **Estado:** esboço inicial para evolução incremental — não é classificação definitiva.
 
@@ -44,11 +44,9 @@ Esta versão é intencionalmente simples. Serve como mapa de trabalho para testa
 | F15 | Vestuário e artigos têxteis | Uniformes, tecidos e artigos de cama, mesa e banho. |
 | F16 | Esporte, lazer e acampamento | Materiais esportivos, recreativos e de acampamento. |
 | F17 | Acervo bibliográfico e materiais educacionais | Livros, acervos e materiais didáticos identificáveis. |
-| F18 | Engenharia, obras e manutenção predial | Proposta nova para serviços de engenharia, reformas e manutenção de edificações. |
-| F19 | Manutenção técnica de equipamentos e sistemas | Proposta nova para manutenção, instalação e reparo de equipamentos e sistemas. |
-| F20 | Locação e disponibilização de bens | Proposta nova para locação de veículos, máquinas, equipamentos e outros bens. |
+| — | Grupos transversais de natureza/operação | Engenharia/obras, manutenção técnica e locação são grupos para organizar a natureza da contratação; não são famílias de objetos. |
 
-**Observação:** F18–F20 são propostas de organização. Antes de incorporá-las ao arquivo operacional da taxonomia, seus limites devem ser testados com exemplos reais. F12 permanece não adotada.
+**Observação:** a taxonomia mantém 16 famílias de objetos. Engenharia/obras, manutenção técnica e locação deixam de ser tratadas como famílias: são grupos transversais para identificar a natureza/operação da contratação. F12 permanece não adotada.
 
 ## 4. Classificações específicas: ponto de partida
 
@@ -56,9 +54,9 @@ As 38 classificações C000001–C000038 já existentes permanecem como primeira
 
 Ajustes de limite que merecem atenção na próxima revisão:
 
-- **Refrigeração e climatização:** separar o fornecimento do equipamento dos serviços de instalação e manutenção.
-- **Veículos:** distinguir aquisição de veículos, peças, manutenção e locação.
-- **Equipamentos de cozinha:** distinguir equipamentos e utensílios de serviços de manutenção.
+- **Refrigeração e climatização (C000009):** classificar o equipamento como bem; peças e acessórios permanecem vinculados ao equipamento quando identificáveis; instalação, limpeza técnica e manutenção são serviços associados; locação é natureza própria.
+- **Veículos e máquinas autopropelidas (C000011):** classificar o veículo/máquina como bem; peças e componentes ficam em C000012; manutenção é serviço associado; locação é natureza própria.
+- **Equipamentos de cozinha e refeitório (C000016):** classificar somente equipamentos; manutenção preventiva/corretiva, mesmo com fornecimento de peças e mão de obra, é serviço associado e não deve ser sugerida como equipamento.
 - **Têxteis:** revisar itens que parecem pertencer a outras famílias, como toalhas de papel.
 - **Construção:** evitar associações por palavra isolada quando o material tiver outra finalidade, como cimento odontológico.
 - **Laboratórios:** verificar cuidadosamente reagentes e materiais que possam estar relacionados a diagnóstico clínico, respeitando o filtro de escopo.
@@ -94,11 +92,11 @@ A tabela abaixo usa descrições recorrentes da base para testar a organização
 
 | Descrição encontrada | Enquadramento de trabalho | Observação |
 |---|---|---|
-| Serviço Engenharia | F18 — Engenharia, obras e manutenção predial | Manter como grupo amplo inicialmente; separar especialidades depois, se necessário. |
-| Manutenção / Reforma Predial | F18 — Engenharia, obras e manutenção predial | Abrange manutenção e reforma de edificações. |
-| Locação bens móveis | F20 — Locação e disponibilização de bens | Natureza de locação separada da família do bem locado. |
-| Manutenção de bombas e moto-bombas | F19 — Manutenção técnica de equipamentos e sistemas | Serviço associado a equipamento; não classificar como material hidráulico. |
-| Instalação / Manutenção — Câmara Fria | F19 — Manutenção técnica de equipamentos e sistemas | O equipamento pode continuar em refrigeração; instalação/manutenção é serviço. |
+| Serviço Engenharia | Natureza: serviço de engenharia/obra | Não é família de objeto; classificar o objeto/resultado quando a descrição permitir. |
+| Manutenção / Reforma Predial | Natureza: serviço de manutenção/obra | Manter separado dos materiais empregados na execução. |
+| Locação bens móveis | Natureza: locação | Registrar também o tipo de bem locado, quando identificado. |
+| Manutenção de bombas e moto-bombas | Natureza: serviço de manutenção | Serviço associado ao equipamento; não classificar como material hidráulico. |
+| Instalação / Manutenção — Câmara Fria | Natureza: instalação/manutenção | O equipamento permanece em refrigeração; o serviço é vínculo separado. |
 | Lixa | F07 — Construção e infraestrutura (provisório) | Confirmar uso e contexto; pode exigir classificação própria de abrasivos se houver volume. |
 | Fita adesiva | F05 — Expediente, papelaria e consumo (provisório) | Manter categoria abrangente até haver evidência para subdividir. |
 | Parafuso | F07 — Construção e infraestrutura (provisório) | A aplicação pode variar; descrição genérica pode exigir contexto. |
@@ -108,7 +106,7 @@ A tabela abaixo usa descrições recorrentes da base para testar a organização
 
 ### Resultado do teste inicial
 
-- F18, F19 e F20 parecem úteis como grupos de trabalho e justificam continuar testando sua separação.
+- Engenharia/obras, manutenção técnica e locação são dimensões transversais úteis, mas não novas famílias de objetos.
 - A natureza da contratação precisa permanecer separada da classificação do bem ou serviço.
 - Materiais genéricos como lixa e parafuso podem exigir contexto; não convém criar subclasses apenas pela frequência.
 - Itens de saúde exigem aplicação explícita do filtro também no nível do item.
@@ -118,11 +116,11 @@ A tabela abaixo usa descrições recorrentes da base para testar a organização
 
 A evolução será feita em pequenos ciclos:
 
-1. Testar as famílias F18–F20 com as descrições recorrentes já identificadas.
+1. Consolidar a dimensão de natureza da contratação (aquisição/fornecimento, serviço, locação, obra e outras modalidades comprovadas).
 2. Ajustar os limites das classificações existentes que misturam bens e serviços.
 3. Incorporar novas classificações apenas quando houver grupo recorrente e escopo compreensível.
 4. Revisar as sugestões automáticas por amostras e grupos, sem aplicação em massa.
-5. Atualizar o arquivo JSON operacional somente depois de estabilizar os primeiros ajustes.
+5. Evoluir o JSON operacional sem alterar dados originais nem aplicar classificações automaticamente.
 
 ## 9. Salvaguardas
 
@@ -133,3 +131,24 @@ A evolução será feita em pequenos ciclos:
 - Não retomar correções lexicais isoladas antes de revisar a estrutura geral.
 
 **Decisão desta versão:** adotar este esboço como base de discussão e melhoria incremental.
+
+## 10. Revisão dos limites entre bens e serviços — versão 0.4
+
+A revisão foi feita com base nas descrições recorrentes do esboço de 136.986 itens. O objetivo foi corrigir o escopo conceitual das classificações, não validar sugestões individuais.
+
+| Classificação | Evidência observada | Limite consolidado |
+|---|---|---|
+| C000009 — Equipamentos de refrigeração e climatização | 3.823 sugestões; entre as descrições mais frequentes estão manutenção/limpeza de sistemas (1.814), aparelho de ar-condicionado (849), instalação/montagem (213) e manutenção de sistema central (190). | A classificação representa o bem/equipamento. Instalação, limpeza técnica e manutenção são serviços associados. Locação é natureza própria. Peças e acessórios podem ser vinculados ao equipamento quando identificados. |
+| C000011 — Veículos e máquinas autopropelidas | 1.800 sugestões; aparecem manutenção de veículos (387), peças (266 e 122), instalação/manutenção de peças (96), locação (55 e 46) e aquisição/descrição de veículos (51, entre outros). | A classificação representa o veículo ou máquina como bem. Peças e componentes pertencem a C000012. Manutenção é serviço; locação é natureza própria. |
+| C000016 — Equipamentos de cozinha e refeitório | 625 sugestões; 592 estão na descrição genérica “Manutenção de Equipamentos de Cozinha Industrial”, com outras descrições extensas da mesma natureza. | A classificação representa equipamentos de cozinha/refeitório. Manutenção preventiva/corretiva, inclusive quando inclui peças, insumos e mão de obra, é serviço associado e não deve ser enquadrada como equipamento. |
+
+### Decisões concluídas nesta revisão
+
+1. Manter os IDs C000009, C000011, C000012 e C000016, sem renumeração.
+2. Tratar equipamento/veículo como objeto-bem; manutenção e instalação como serviços associados; locação como natureza da contratação.
+3. Quando um serviço incluir fornecimento incidental de peças, classificar a contratação pela prestação principal e registrar peças como componentes associados somente se houver discriminação suficiente. Não transformar automaticamente o serviço em aquisição de equipamento.
+4. Em objetos compostos, admitir mais de um vínculo apenas quando os objetos distintos estiverem identificados na descrição.
+5. Não aplicar retroativamente as sugestões atuais. A concentração de serviços em C000009 e, sobretudo, C000016 demonstra que as regras de sugestão precisam ser revistas antes de qualquer reprocessamento.
+6. Não criar novas classificações nesta rodada. Os casos de serviços serão tratados na dimensão de natureza e, se necessário, em classificações de serviço próprias numa etapa posterior.
+
+**Estado:** revisão conceitual concluída para as três classificações. IDs e dados originais preservados; nenhuma classificação foi validada ou aplicada às atas.

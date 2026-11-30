@@ -121,7 +121,7 @@ EXCLUSOES: dict[str, list[str]] = {
     ],
     "mobiliario": [
         r"\bmateriais? para a confeccao de armarios\b",
-        r"\bservico de locacao de mobiliario\b",
+        r"\bservicos? de locacao de mobiliario\b",
         r"\blocacao de mobiliario\b",
         r"\blocacao diaria de cadeiras\b",
         r"\bmanutencao corretiva de carteiras escolares\b",

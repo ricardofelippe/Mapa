@@ -78,7 +78,7 @@ const safe=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"
 const priorityRank={"Alta":0,"Média":1,"Revisar":2,"Baixa":3};
 function groupsOf(a){return Array.isArray(a.avaliacoesGrupo)?a.avaliacoesGrupo:[]}
 function pncpKeys(id){
-const m=String(id||"").match(/^(\\d{14})-1-(\\d{1,6})\\/(\\d{4})-(\\d{6})$/);
+const m=String(id||"").match(/^(\d{14})-1-(\d{1,6})\/(\d{4})-(\d{6})$/);
 return m?{cnpj:m[1],compra:m[2],ano:m[3],ata:m[4]}:null;
 }
 function pncpEndpoints(a){

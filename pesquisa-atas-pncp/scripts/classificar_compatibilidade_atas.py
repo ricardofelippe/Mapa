@@ -31,89 +31,114 @@ REGRAS: dict[str, dict[str, list[str]]] = {
         "diretas": [
             r"gerenciamento de frotas?", r"gestao de frotas?",
             r"administracao de frotas?", r"controle de frotas?",
-            r"sistema de gerenciamento de frotas?",
-            r"cartao (?:magnetico )?(?:de )?abastecimento",
-            r"gerenciamento de abastecimento",
+            r"sistema(?: informatizado)? de gerenciamento de frotas?",
+            r"solucao(?: tecnologica)? para gerenciamento de frotas?",
         ],
-        "parciais": [r"gestao de veiculos?", r"abastecimento de veiculos?"],
-        "exclusoes": [r"somente fornecimento de combustiveis", r"aquisicao de veiculos"],
+        "parciais": [
+            r"gestao de veiculos?", r"controle de abastecimento",
+            r"cartao (?:magnetico )?(?:de )?abastecimento",
+            r"gerenciamento de abastecimento", r"abastecimento de veiculos?",
+        ],
+        "exclusoes": [
+            r"somente fornecimento de combustiveis?",
+            r"aquisicao de veiculos?", r"locacao de veiculos?",
+            r"manutencao de veiculos?",
+        ],
     },
     "Combustíveis": {
         "diretas": [
-            r"fornecimento de combustiveis?", r"aqu isicao de combustiveis?",
+            r"(?:aquisicao|compra|fornecimento|registro de precos para aquisicao|contratacao de fornecimento) de combustiveis?",
             r"combustiveis? (?:automotivos|para abastecimento)",
-            r"gasolina", r"etanol", r"oleo diesel", r"diesel s?10",
+            r"gasolina (?:comum|aditivada)?", r"etanol(?: hidratado)?",
+            r"oleo diesel", r"diesel s?10", r"diesel s?500",
             r"abastecimento de veiculos?",
         ],
-        "parciais": [r"combustivel", r"lubrificantes?"],
+        "parciais": [r"combustivel", r"lubrificantes?", r"oleos combustiveis?"],
         "exclusoes": [
             r"manutencao de motores?", r"pecas (?:e acessorios )?para veiculos?",
             r"aquisicao de veiculos?", r"locacao de veiculos?",
-            r"motor(?:es)? (?:a|diesel)",
+            r"motores? (?:a|diesel)", r"gerenciamento de frotas?",
         ],
     },
     "Aquisição de veículos": {
         "diretas": [
-            r"aquisicao de veiculos?", r"compra de veiculos?",
-            r"fornecimento de veiculos?", r"veiculos? novos",
-            r"veiculos? zero quilometro", r"veiculos? 0 km",
-            r"aquisicao de automoveis?", r"aquisicao de caminhoes?",
-            r"aquisicao de onibus", r"aquisicao de ambulancias?",
+            r"(?:aquisicao|compra|fornecimento) de (?:veiculos?|automoveis?|caminhoes?|onibus|ambulancias?)",
+            r"veiculos? novos", r"veiculos? zero quilometro", r"veiculos? 0 km",
+            r"renovacao da frota institucional",
         ],
-        "parciais": [r"veiculos? automotores?", r"automoveis?", r"caminhoes?", r"onibus"],
+        "parciais": [
+            r"veiculos? automotores?", r"automoveis?", r"caminhoes?",
+            r"onibus", r"ambulancias?", r"frota institucional",
+        ],
         "exclusoes": [
             r"pecas", r"pneus?", r"manutencao", r"reparos?",
             r"locacao de veiculos?", r"fretamento", r"transporte de passageiros",
-            r"lavagem", r"limpeza de veiculos?",
+            r"lavagem", r"limpeza de veiculos?", r"servicos? de transporte",
         ],
     },
     "Informática": {
         "diretas": [
-            r"equipamentos? de informatica", r"computadores?", r"notebooks?",
-            r"desktops?", r"estacoes? de trabalho", r"servidores? de rede",
-            r"licencas? de software", r"softwares? (?:de|para|corporativos?)",
-            r"infraestrutura de ti", r"solucoes? de tecnologia da informacao",
-            r"monitores? de computador", r"perifericos? de informatica",
-            r"impressoras?", r"scanners?",
+            r"(?:aquisicao|compra|fornecimento) de (?:equipamentos? de informatica|computadores?|notebooks?|desktops?|servidores?)",
+            r"aquisicao de (?:microcomputadores?|workstations?|estacoes? de trabalho)",
+            r"(?:aquisicao|fornecimento) de licencas? de software",
+            r"registro de precos para aquisicao de (?:equipamentos? de informatica|computadores?|notebooks?)",
+            r"aquisicao de impressoras?", r"aquisicao de scanners?",
+            r"aquisicao de monitores? (?:de computador|para computador)",
+            r"infraestrutura de ti",
         ],
-        "parciais": [r"tecnologia da informacao", r"equipamentos? eletronicos?", r"tablets?"],
+        "parciais": [
+            r"tecnologia da informacao", r"equipamentos? eletronicos?",
+            r"tablets?", r"impressoras?", r"scanners?", r"perifericos? de informatica",
+            r"softwares?", r"licencas? de software",
+        ],
         "exclusoes": [
             r"eletrodomesticos?", r"refrigeradores?", r"geladeiras?",
             r"fogoes?", r"microondas", r"televisores?",
             r"servicos? de limpeza", r"manutencao predial",
+            r"manutencao de impressoras?", r"reparo de impressoras?",
+            r"locacao de equipamentos?",
         ],
     },
     "Mobiliário": {
         "diretas": [
-            r"mobiliarios?", r"moveis? (?:de escritorio|escolares?|corporativos?|administrativos?)",
-            r"mesas? (?:de escritorio|de trabalho|escolares?)",
-            r"cadeiras? (?:de escritorio|escolares?|giratórias|g iratorias)",
-            r"armarios? (?:de escritorio|de aco|escolares?)",
-            r"carteiras? escolares?", r"conjuntos? escolares?",
-            r"estantes? (?:de aco|para livros|bibliotecas?)",
+            r"(?:aquisicao|compra|fornecimento) de mobiliarios?",
+            r"registro de precos para (?:eventual|futura)?\s*aquisicao de mobiliarios?",
+            r"aquisicao de moveis? (?:de escritorio|escolares?|corporativos?|administrativos?)",
+            r"mobiliario (?:administrativo|escolar|institucional|corporativo)",
+            r"aquisicao de mobiliario",
         ],
-        "parciais": [r"mesas?", r"cadeiras?", r"armarios?", r"poltronas?", r"estantes?"],
+        "parciais": [
+            r"mobiliarios?", r"moveis?", r"mesas?", r"cadeiras?",
+            r"armarios?", r"poltronas?", r"estantes?", r"gaveteiros?",
+        ],
         "exclusoes": [
             r"locacao de mobiliario", r"servicos? de buffet",
             r"materiais? para confeccao", r"manutencao de mobiliario",
-            r"pecas para moveis?",
+            r"pecas para moveis?", r"transporte de mudancas?",
+            r"servicos? de mudanca", r"eletrodomesticos?",
+            r"materiais? de limpeza", r"utensilios? de cozinha",
         ],
     },
     "Material de expediente": {
         "diretas": [
-            r"material(?:is)? de expediente", r"materiais? de escritorio",
-            r"papelaria", r"papel sulfite", r"papel a4", r"papel oficio",
-            r"canetas?", r"lapis(?:es)?", r"borrachas?",
-            r"grampeadores?", r"grampos? para papel", r"clips?",
-            r"envelopes?", r"pastas? (?:arquivo|suspensas?|classificadoras?)",
-            r"marcadores? de texto", r"fita adesiva",
+            r"(?:aquisicao|compra|fornecimento) de materiais? de expediente",
+            r"material de expediente", r"materiais? de escritorio",
+            r"material de papelaria", r"itens? de papelaria",
+            r"papel sulfite", r"papel a4", r"papel oficio",
         ],
-        "parciais": [r"papel", r"blocos? de notas?", r"materiais? de consumo"],
+        "parciais": [
+            r"papelaria", r"canetas?", r"lapis(?:es)?", r"borrachas?",
+            r"grampeadores?", r"grampos? para papel", r"clips?",
+            r"envelopes?", r"pastas?", r"marcadores? de texto",
+            r"fita adesiva", r"materiais? de consumo",
+        ],
         "exclusoes": [
             r"materiais? (?:medicos|hospitalares|odontologicos|laboratoriais)",
             r"medicamentos?", r"materiais? de limpeza", r"produtos? de limpeza",
             r"materiais? de construcao", r"cimento", r"tintas?",
             r"brindes? personalizados?", r"fragmentadoras? de papel",
+            r"servicos? de impressao", r"servicos? de processamento de dados",
+            r"transporte de mudancas?",
         ],
     },
 }
@@ -135,35 +160,70 @@ def avaliar(texto: str, regras: dict[str, list[re.Pattern[str]]]) -> dict[str, A
     diretas = [p.pattern for p in regras["diretas"] if p.search(texto)]
     parciais = [p.pattern for p in regras["parciais"] if p.search(texto)]
 
-    if exclusoes and diretas:
+    # Serviços que apenas mencionam o bem não são tratados como aquisição.
+    termos_servico = re.search(
+        r"\\b(?:manutencao|reparo|conserto|locacao|aluguel|transporte|"
+        r"lavagem|limpeza|instalacao|suporte tecnico)\\b", texto
+    )
+    # Sinais de objetos de outras famílias indicam objeto misto.
+    familias = {
+        "Combustíveis": r"\\b(?:combustivel|gasolina|etanol|diesel)\\b",
+        "Aquisição de veículos": r"\\b(?:veiculos?|automoveis?|caminhoes?|onibus|ambulancias?)\\b",
+        "Informática": r"\\b(?:computadores?|notebooks?|informatica|softwares?|impressoras?|servidores?)\\b",
+        "Mobiliário": r"\\b(?:mobiliario|moveis?|mesas?|cadeiras?|armarios?|poltronas?)\\b",
+        "Material de expediente": r"\\b(?:expediente|papelaria|canetas?|envelopes?|papel sulfite)\\b",
+        "Gerenciamento de frotas": r"\\b(?:gerenciamento de frotas?|gestao de frotas?)\\b",
+    }
+    outras_familias = [
+        nome for nome, padrao in familias.items()
+        if re.search(padrao, texto)
+    ]
+
+    if diretas and (exclusoes or termos_servico):
+        return {
+            "compatibilidade": "Objeto misto / serviço / revisar",
+            "prioridade": "Média",
+            "motivos": [
+                "Há expressão de aquisição compatível, mas o objeto também contém exclusão ou atividade de serviço.",
+                "Revisar o objeto e os itens antes de considerar aderência.",
+            ],
+            "evidencias": diretas + exclusoes,
+        }
+    if exclusoes or termos_servico:
+        return {
+            "compatibilidade": "Incompatível ou serviço não confirmado",
+            "prioridade": "Baixa",
+            "motivos": [
+                "O objeto indica exclusão ou serviço, sem comprovar aquisição do grupo-alvo."
+            ],
+            "evidencias": exclusoes + parciais,
+        }
+    if diretas and len(outras_familias) > 1:
         return {
             "compatibilidade": "Objeto misto / revisar",
             "prioridade": "Média",
             "motivos": [
-                "Há evidência direta, mas também termos de exclusão; revisar o objeto completo.",
-                "Termos de exclusão: " + "; ".join(exclusoes),
+                "O objeto contém sinais de mais de uma família de materiais ou serviços.",
+                "A descrição geral não permite confirmar que o grupo seja o objeto predominante.",
             ],
-            "evidencias": diretas + parciais,
-        }
-    if exclusoes:
-        return {
-            "compatibilidade": "Incompatível",
-            "prioridade": "Baixa",
-            "motivos": ["Regra de exclusão acionada: " + "; ".join(exclusoes)],
-            "evidencias": parciais,
+            "evidencias": diretas + outras_familias,
         }
     if diretas:
         return {
             "compatibilidade": "Direta",
             "prioridade": "Alta",
-            "motivos": ["Objeto contém descrição específica compatível com o grupo."],
+            "motivos": [
+                "Há descrição explícita de aquisição/fornecimento compatível, sem sinal de serviço ou objeto misto nas regras atuais."
+            ],
             "evidencias": diretas,
         }
     if parciais:
         return {
             "compatibilidade": "Parcial / revisar",
             "prioridade": "Média",
-            "motivos": ["Há termos relacionados, mas insuficientes para confirmar o objeto principal."],
+            "motivos": [
+                "Há termos relacionados, mas não há confirmação explícita de aquisição/fornecimento do grupo-alvo."
+            ],
             "evidencias": parciais,
         }
     return {
@@ -219,7 +279,6 @@ def executar() -> int:
                 }
             else:
                 avaliacao = avaliar(texto, regra)
-            contagem[avaliacao["prioridade"]] += 1
             avaliacoes.append({
                 "grupo": nome,
                 **avaliacao,
@@ -245,6 +304,7 @@ def executar() -> int:
                 av["motivos"].append("Ata não atende aos critérios atuais de adesão e validade.")
             elif av["prioridade"] == "Alta":
                 av["motivos"].append("Adesão permitida e validade confirmada na data da consulta.")
+            contagem[av["prioridade"]] += 1
         resultados.append({
             "numeroControlePNCPAta": ata.get("numeroControlePNCPAta"),
             "numeroAtaRegistroPreco": ata.get("numeroAtaRegistroPreco"),

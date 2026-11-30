@@ -21,7 +21,7 @@
 <header class="topbar"><a class="brand" href="index.html"><span class="brand-mark">PN</span><span><strong>Pesquisa de Atas</strong><small>Plataforma de consulta e inteligência</small></span></a><nav><a href="index.html">Início</a><a class="active" href="oportunidades.html">Oportunidades</a><a href="pdc.html">PDC</a><a href="https://pncp.gov.br/" target="_blank" rel="noopener">Portal PNCP ↗</a></nav></header>
 <main class="app-shell">
 <div class="app-head"><div><div class="eyebrow">PAINEL DE TRIAGEM · VERSÃO INICIAL</div><h1>Oportunidades de adesão</h1><p>Atas organizadas por compatibilidade temática, possibilidade de adesão e prazo de vigência. A prioridade é uma triagem para orientar a análise, não uma probabilidade de sucesso.</p></div></div>
-<section class="load-panel"><div><strong>Carregar resultado da pesquisa</strong><small>Selecione o arquivo <code>atas_priorizadas.json</code> gerado pelo classificador.</small><div class="privacy">O arquivo é processado somente neste navegador; não é enviado a um servidor.</div><div id="loadStatus" class="doc-status" role="status">Aguardando seleção do arquivo.</div></div><div class="file-control"><input id="jsonFile" type="file" accept=".json,application/json"></div></section>
+<section class="load-panel"><div><strong>Carregar resultado da pesquisa</strong><small>Selecione o arquivo <code>atas_priorizadas.json</code> gerado pelo classificador.</small><div class="privacy">O arquivo é processado somente neste navegador; não é enviado a um servidor.</div><div id="loadStatus" class="doc-status" role="status">Aguardando seleção do arquivo.</div></div><div class="file-control"><input id="jsonFile" type="file" accept=".json,application/json" onchange="window.carregarAtasSelecionadas(this.files)"></div></section>
 <div class="notice">A validade e os dias restantes são conferidos com base na data de consulta gravada no arquivo. Antes de iniciar qualquer procedimento, confirme novamente a situação e as condições diretamente no PNCP e no órgão gerenciador. Quantidade registrada só será exibida quando houver informação expressa.</div>
 <section class="stats" aria-live="polite">
 <div class="stat"><span>Atas carregadas</span><strong id="sTotal">—</strong><small>Registros únicos</small></div>
@@ -46,22 +46,29 @@ const $=id=>document.getElementById(id);
 let atas=[];
 window.addEventListener("error",e=>{const s=$("loadStatus");if(s)s.textContent="Erro de JavaScript na página: "+(e.message||"verifique o console do navegador");});
 window.addEventListener("unhandledrejection",e=>{const s=$("loadStatus");if(s)s.textContent="Erro ao processar: "+String(e.reason&&e.reason.message||e.reason||"falha inesperada");});
-$("jsonFile").addEventListener("change",e=>{
-const f=e.target.files&&e.target.files[0];if(!f)return;
-const status=$("loadStatus");status.textContent="Arquivo selecionado: "+f.name+". Lendo arquivo…";
+window.carregarAtasSelecionadas=function(files){
+const f=files&&files[0];if(!f)return;
+const status=$("loadStatus");
+status.textContent="Arquivo selecionado: "+f.name+" ("+f.size+" bytes). Lendo…";
 const reader=new FileReader();
-reader.onload=()=>{
+reader.onload=function(){
 try{
 const doc=JSON.parse(String(reader.result||""));
 const lista=Array.isArray(doc)?doc:(doc&&Array.isArray(doc.resultados)?doc.resultados:(doc&&Array.isArray(doc.atas)?doc.atas:null));
-if(!lista)throw new Error("JSON lido, mas não contém uma lista 'resultados'.");
-if(lista.length&&(!lista[0]||typeof lista[0]!=="object"))throw new Error("A lista não contém registros válidos.");
-atas=lista;updateStats();render();status.textContent="SUCESSO: "+f.name+" carregado — "+atas.length+" atas.";
-}catch(err){atas=[];updateStats();$("cards").innerHTML='<div class="empty">'+safe(err.message||String(err))+'</div>';$("resultCount").textContent="Falha ao carregar";status.textContent="ERRO NA LEITURA: "+(err.message||String(err));}
+if(!lista)throw new Error("O JSON foi lido, mas não contém a lista 'resultados'.");
+if(lista.length&&(!lista[0]||typeof lista[0]!=="object"))throw new Error("A lista do JSON contém registros inválidos.");
+atas=lista;updateStats();render();
+status.textContent="SUCESSO: "+f.name+" carregado — "+atas.length+" atas.";
+}catch(err){
+atas=[];updateStats();
+$("cards").innerHTML='<div class="empty">'+safe(err.message||String(err))+'</div>';
+$("resultCount").textContent="Falha ao carregar";
+status.textContent="ERRO: "+(err.message||String(err));
+}
 };
-reader.onerror=()=>{status.textContent="ERRO: o navegador não conseguiu ler o arquivo selecionado."};
+reader.onerror=function(){status.textContent="ERRO: o navegador não conseguiu ler o arquivo."};
 reader.readAsText(f,"UTF-8");
-});
+};
 
 const grupos=["Gerenciamento de frotas","Combustíveis","Aquisição de veículos","Informática","Mobiliário","Material de expediente"];
 grupos.forEach(g=>{const o=document.createElement("option");o.value=g;o.textContent=g;$("grupo").append(o)});

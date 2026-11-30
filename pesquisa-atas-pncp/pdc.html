@@ -643,12 +643,24 @@
 <p>Se a saída anterior existir, o script não a sobrescreve. Para substituí-la conscientemente, usar <code>--substituir</code>. Após conferir o resultado da amostra, executar a base completa com:</p>
 <pre><code>python scripts/sugerir_classificacoes_itens.py --substituir</code></pre>
 <p>A análise integral percorre os itens locais; não faz novas chamadas à API PNCP.</p>
+</section><section class="pdc-section" id="regras-itens-v511"><h2>17. Expansão conservadora das regras de classificação dos itens</h2>
+<p>Com base no relatório integral de 136.986 itens, foram identificadas descrições recorrentes sem correspondência lexical. O arquivo <code>scripts/sugerir_classificacoes.py</code> recebeu regras adicionais de maior especificidade:</p>
+<ul>
+<li>C000013: cadeira de escritório, com ou sem a preposição “de”.</li>
+<li>C000017: pastas de arquivo.</li>
+<li>C000020: argamassas.</li>
+<li>C000021: disjuntores (correção do padrão singular/plural), interruptores e tomadas.</li>
+<li>C000022: conexão hidráulica no singular e plural, torneiras.</li>
+<li>C000031: televisores e TVs.</li>
+</ul>
+<p>As regras são aplicadas tanto ao catálogo de descrições das atas quanto aos itens, pois o script de itens reutiliza o módulo de regras. Nenhuma classificação foi aplicada ou validada. Descrições ambíguas, serviços genéricos, locações e objetos de saúde permanecem sem classificação automática nesta rodada.</p>
+<p><strong>Próxima execução:</strong> atualizar o repositório local, executar <code>python scripts/sugerir_classificacoes_itens.py --substituir</code> e depois <code>python scripts/analisar_sugestoes_itens.py</code>. Comparar os resultados com a rodada anterior antes de ampliar outras regras.</p>
 </section><section class="pdc-section" id="historico"><h2>16. Histórico de versões</h2><table class="history"><thead><tr><th>VERSÃO</th><th>DATA</th><th>ALTERAÇÃO</th><th>ESTADO</th></tr></thead><tbody>
-<tr><td>5.10</td><td>29/11/2026</td><td>Registra coleta integral de 136.986 itens e cria análise conservadora de sugestões no nível do item, sem aplicar classificações.</td><td>Vigente</td></tr>
-<tr><td>5.9</td><td>29/11/2026</td><td>Registra piloto bem-sucedido e coletor integral retomável.</td><td>Histórico</td></tr>
+<tr><td>5.11</td><td>29/11/2026</td><td>Amplia regras lexicais específicas para itens recorrentes identificados na análise de 136.986 itens.</td><td>Vigente</td></tr>
+<tr><td>5.10</td><td>29/11/2026</td><td>Registra coleta integral e análise de sugestões no nível do item.</td><td>Histórico</td></tr>
+<tr><td>5.9</td><td>29/11/2026</td><td>Registra piloto e coletor integral retomável.</td><td>Histórico</td></tr>
 <tr><td>5.8</td><td>29/11/2026</td><td>Corrige base da API de itens para o serviço de integração PNCP.</td><td>Histórico</td></tr>
 <tr><td>5.7</td><td>29/11/2026</td><td>Corrige duplicação de caminho, adiciona retentativas e reduz piloto.</td><td>Histórico</td></tr>
-<tr><td>5.6</td><td>29/11/2026</td><td>Adiciona consulta piloto dos itens das contratações vinculadas às atas.</td><td>Histórico</td></tr>
 </tbody></table><p>Manter no máximo cinco registros no histórico resumido. O limite não se aplica ao conteúdo vigente nem às decisões detalhadas.</p></section>
-<div class="pdc-footer"><span>PESQUISA DE ATAS · PNCP</span><span>PDC v5.10 · 29/11/2026 · Documento vivo</span></div></main>
+<div class="pdc-footer"><span>PESQUISA DE ATAS · PNCP</span><span>PDC v5.11 · 29/11/2026 · Documento vivo</span></div></main>
 <footer><div class="footer-brand"><span class="brand-mark">PN</span><strong>Pesquisa de Atas · PNCP</strong></div><p><a href="index.html">Voltar à página inicial</a></p><small>Documento de continuidade. Verifique sempre a versão vigente no repositório.</small></footer></body></html>

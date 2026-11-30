@@ -1,8 +1,8 @@
 {
   "metadados": {
-    "versao": 1,
+    "versao": 2,
     "estado": "classificacoes_iniciais_propostas",
-    "observacao": "38 classificações específicas candidatas, todas em status proposta. Escopos de C000009, C000011 e C000016 delimitados na taxonomia preliminar v0.4. Não foram atribuídas às atas; dependem de validação."
+    "observacao": "38 classificações específicas candidatas e 6 naturezas da contratação propostas. Natureza é dimensão transversal e opcional; nenhum item ou ata foi classificado ou alterado."
   },
   "familias": [
     {
@@ -468,5 +468,49 @@
     "descricoesGenericas": "pendente",
     "preservarDescricaoOriginal": true,
     "sugestoesIAExigemValidacao": true
-  }
+  },
+  "naturezasContratacao": [
+    {
+      "id": "N001",
+      "nome": "Aquisição/fornecimento",
+      "definicao": "Compra ou fornecimento de bens, inclusive fornecimento contínuo.",
+      "status": "proposta",
+      "ordem": 1
+    },
+    {
+      "id": "N002",
+      "nome": "Serviço",
+      "definicao": "Prestação de atividade ou resultado por terceiro, incluindo instalação, manutenção, limpeza técnica, apoio e serviços especializados.",
+      "status": "proposta",
+      "ordem": 2
+    },
+    {
+      "id": "N003",
+      "nome": "Obra",
+      "definicao": "Intervenção caracterizada como obra de engenharia; não se confunde com serviço comum ou serviço de engenharia.",
+      "status": "proposta",
+      "ordem": 3
+    },
+    {
+      "id": "N004",
+      "nome": "Locação",
+      "definicao": "Disponibilização onerosa e temporária de bem móvel ou imóvel.",
+      "status": "proposta",
+      "ordem": 4
+    },
+    {
+      "id": "N005",
+      "nome": "Licenciamento/direito de uso",
+      "definicao": "Autorização de uso de software, plataforma, conteúdo ou outro direito, quando essa for a prestação principal.",
+      "status": "proposta",
+      "ordem": 5
+    },
+    {
+      "id": "N006",
+      "nome": "Comodato/cessão de uso",
+      "definicao": "Disponibilização gratuita ou não onerosa de bem ou direito, quando expressamente caracterizada.",
+      "status": "proposta",
+      "ordem": 6
+    }
+  ]
 }

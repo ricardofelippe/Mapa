@@ -59,7 +59,7 @@ class ValidacaoPipelineTests(unittest.TestCase):
             ],
             "erros": [],
         }
-        with self.assertRaises(ValueError):
+        with self.assertRaises(RuntimeError):
             self.validar_consulta(registros, consulta)
 
     def test_consulta_rejeita_erros_de_api(self) -> None:

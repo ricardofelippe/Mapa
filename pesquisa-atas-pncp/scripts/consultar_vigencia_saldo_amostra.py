@@ -1,14 +1,11 @@
-"""Piloto de consulta de vigência, contratos vinculados e documentos das atas.
+"""Consulta simplificada de possibilidade de adesão e validade de atas no PNCP.
 
-Entrada local: dados/atas_interesse.json
-Saída local:
-  dados/diagnostico_vigencia_saldo_amostra.json
-  dados/diagnostico_vigencia_saldo_amostra.csv
+Entrada: dados/atas_interesse.json
+Saídas: dados/diagnostico_vigencia_saldo_amostra.json e .csv
 
-Consulta somente endpoints GET do PNCP. Não altera dados originais.
-O PNCP informa vigência da ata e contratos/empenhos vinculados, mas esses
-endpoints não garantem, por si, saldo atualizado por item. O piloto registra
-essa limitação sem estimar saldo.
+Consulta somente o detalhe oficial de cada ata (GET). Não consulta contratos,
+empenhos ou documentos e não calcula saldo. O quantitativo registrado só é
+exibido se estiver explicitamente disponível no retorno da fonte.
 """
 from __future__ import annotations
 
@@ -45,9 +42,9 @@ def carregar() -> list[dict[str, Any]]:
 
 
 def selecionar(resultados: list[dict[str, Any]], limite: int) -> list[dict[str, Any]]:
-    """Seleciona atas distintas, priorizando diversidade entre os grupos."""
+    """Seleciona atas distintas, distribuídas entre os grupos prioritários."""
     por_grupo: dict[str, list[dict[str, Any]]] = {}
-    vistos_por_grupo: dict[str, set[str]] = {}
+    vistos: dict[str, set[str]] = {}
     for registro in resultados:
         ata_id = registro.get("numeroControlePNCPAta")
         if not isinstance(ata_id, str):
@@ -55,23 +52,22 @@ def selecionar(resultados: list[dict[str, Any]], limite: int) -> list[dict[str, 
         for grupo in registro.get("gruposIdentificados") or []:
             nome = str(grupo.get("nome") or grupo.get("id") or "Sem grupo")
             por_grupo.setdefault(nome, [])
-            vistos_por_grupo.setdefault(nome, set())
-            if ata_id not in vistos_por_grupo[nome]:
+            vistos.setdefault(nome, set())
+            if ata_id not in vistos[nome]:
                 por_grupo[nome].append(registro)
-                vistos_por_grupo[nome].add(ata_id)
+                vistos[nome].add(ata_id)
 
     escolhidas: list[dict[str, Any]] = []
     ids: set[str] = set()
-    # Duas atas por grupo em rodadas, evitando que um grupo domine a amostra.
-    max_por_grupo = max((len(x) for x in por_grupo.values()), default=0)
-    for rodada in range(max_por_grupo):
-        for nome in sorted(por_grupo):
-            lista = por_grupo[nome]
+    maximo = max((len(lista) for lista in por_grupo.values()), default=0)
+    for rodada in range(maximo):
+        for grupo in sorted(por_grupo):
+            lista = por_grupo[grupo]
             if rodada < len(lista):
-                item = lista[rodada]
-                ata_id = item.get("numeroControlePNCPAta")
+                registro = lista[rodada]
+                ata_id = registro["numeroControlePNCPAta"]
                 if ata_id not in ids:
-                    escolhidas.append(item)
+                    escolhidas.append(registro)
                     ids.add(ata_id)
                     if len(escolhidas) >= limite:
                         return escolhidas
@@ -81,7 +77,7 @@ def selecionar(resultados: list[dict[str, Any]], limite: int) -> list[dict[str, 
 def decompor(ata_id: str) -> dict[str, Any]:
     m = PADRAO_ATA.fullmatch(ata_id)
     if not m:
-        raise ValueError(f"Número de controle da ata fora do padrão esperado: {ata_id}")
+        raise ValueError(f"Número de controle fora do padrão esperado: {ata_id}")
     return {
         "cnpj": m.group("cnpj"),
         "sequencialCompra": int(m.group("compra")),
@@ -90,12 +86,12 @@ def decompor(ata_id: str) -> dict[str, Any]:
     }
 
 
-def requisitar_json(sessao: requests.Session, url: str, params: dict[str, Any] | None = None) -> tuple[Any, int]:
+def requisitar(sessao: requests.Session, url: str) -> tuple[dict[str, Any], int]:
     resposta = None
     for tentativa in range(1, 4):
         try:
             resposta = sessao.get(
-                url, params=params,
+                url,
                 headers={"Accept": "application/json", "User-Agent": "PesquisaAtasPNCP/1.0"},
                 timeout=TIMEOUT,
             )
@@ -110,201 +106,160 @@ def requisitar_json(sessao: requests.Session, url: str, params: dict[str, Any] |
     if resposta is None:
         raise requests.ConnectionError("PNCP não respondeu após três tentativas.")
     if resposta.status_code == 204:
-        return None, 204
+        return {}, 204
     resposta.raise_for_status()
     if "json" not in resposta.headers.get("Content-Type", "").lower():
-        raise ValueError(f"Resposta não JSON: {url}")
-    return resposta.json(), resposta.status_code
-
-
-def extrair_lista(payload: Any, chaves: tuple[str, ...]) -> tuple[list[dict[str, Any]], int | None]:
-    if payload is None:
-        return [], 0
-    if isinstance(payload, list):
-        return [x for x in payload if isinstance(x, dict)], None
+        raise ValueError("PNCP retornou conteúdo que não é JSON.")
+    payload = resposta.json()
     if not isinstance(payload, dict):
-        raise ValueError("Formato inesperado na resposta paginada.")
-    lista = None
-    for chave in chaves:
-        if isinstance(payload.get(chave), list):
-            lista = payload[chave]
-            break
-    if lista is None and isinstance(payload.get("data"), list):
-        lista = payload["data"]
-    if lista is None and isinstance(payload.get("data"), dict):
-        for chave in chaves:
-            if isinstance(payload["data"].get(chave), list):
-                lista = payload["data"][chave]
-                break
-    if lista is None:
-        # Alguns endpoints devolvem objeto único; não o confundir com lista.
-        return [], int(payload.get("totalPaginas", 0) or 0)
-    total = payload.get("totalPaginas")
-    return [x for x in lista if isinstance(x, dict)], int(total) if total is not None else None
+        raise ValueError("Formato inesperado no detalhe da ata.")
+    return payload, resposta.status_code
 
 
-def consultar_paginado(sessao: requests.Session, url: str, chaves: tuple[str, ...]) -> list[dict[str, Any]]:
-    todos: list[dict[str, Any]] = []
-    pagina = 1
-    while True:
-        payload, status = requisitar_json(
-            sessao, url, {"pagina": pagina, "tamanhoPagina": 100}
-        )
-        if status == 204:
-            break
-        itens, total_paginas = extrair_lista(payload, chaves)
-        todos.extend(itens)
-        if total_paginas is not None:
-            if total_paginas == 0 or pagina >= total_paginas:
-                break
-        elif len(itens) < 100:
-            break
-        pagina += 1
-    return todos
+def data_iso(valor: Any) -> date | None:
+    if not valor:
+        return None
+    try:
+        return date.fromisoformat(str(valor)[:10])
+    except ValueError:
+        return None
 
 
-def consultar_ata(sessao: requests.Session, chave: dict[str, Any]) -> dict[str, Any]:
-    base = (
+def consultar_ata(sessao: requests.Session, registro: dict[str, Any]) -> dict[str, Any]:
+    ata_id = registro["numeroControlePNCPAta"]
+    chave = decompor(ata_id)
+    url = (
         f"{BASE}/v1/orgaos/{chave['cnpj']}/compras/"
         f"{chave['anoCompra']}/{chave['sequencialCompra']}/atas/{chave['sequencialAta']}"
     )
-    detalhe, status_detalhe = requisitar_json(sessao, base)
-    contratos = consultar_paginado(sessao, base + "/contratos", ("data", "contratos"))
-    documentos = consultar_paginado(sessao, base + "/arquivos", ("data", "arquivos", "documentos"))
-
-    if not isinstance(detalhe, dict):
-        detalhe = {}
+    detalhe, status = requisitar(sessao, url)
     hoje = date.today()
-    inicio = detalhe.get("dataVigenciaInicio") or detalhe.get("vigenciaInicio")
-    fim = detalhe.get("dataVigenciaFim") or detalhe.get("vigenciaFim")
+    inicio_raw = detalhe.get("dataVigenciaInicio")
+    fim_raw = detalhe.get("dataVigenciaFim")
     cancelado = detalhe.get("cancelado")
-    cancelamento = detalhe.get("dataCancelamento")
-    situacao = "não confirmada"
-    try:
-        data_inicio = date.fromisoformat(inicio) if inicio else None
-        data_fim = date.fromisoformat(fim) if fim else None
-        data_cancelamento = date.fromisoformat(str(cancelamento)[:10]) if cancelamento else None
-        if cancelado is True or (data_cancelamento and data_cancelamento <= hoje):
-            situacao = "cancelada"
-        elif data_inicio and data_fim and data_inicio <= hoje <= data_fim:
-            situacao = "vigente"
-        elif data_fim and hoje > data_fim:
-            situacao = "vencida"
-        elif data_inicio and hoje < data_inicio:
-            situacao = "ainda não iniciada"
-    except ValueError:
-        situacao = "datas inválidas ou incompletas"
+    cancelamento_raw = detalhe.get("dataCancelamento")
+    inicio, fim, cancelamento = map(data_iso, (inicio_raw, fim_raw, cancelamento_raw))
 
+    if cancelado is True or (cancelamento and cancelamento <= hoje):
+        validade = "Não válida"
+    elif inicio and fim:
+        validade = "Válida" if inicio <= hoje <= fim else "Não válida"
+    else:
+        validade = "Não foi possível confirmar"
+
+    adesao_raw = detalhe.get("possibilidadeAdesao")
+    if adesao_raw is True:
+        adesao = "Sim"
+    elif adesao_raw is False:
+        adesao = "Não"
+    else:
+        adesao = "Não informado"
+
+    # Não inventar quantitativo: só transportar campos explicitamente presentes.
+    quantidade = None
+    for campo in ("quantidadeRegistrada", "quantidadeTotal", "quantidade"):
+        if detalhe.get(campo) is not None:
+            quantidade = detalhe[campo]
+            break
+
+    original = registro.get("registroOriginal") or {}
     return {
-        "consultaHttp": status_detalhe,
+        "numeroControlePNCPAta": ata_id,
+        "numeroControlePNCPCompra": original.get("numeroControlePNCPCompra"),
         "numeroAtaRegistroPreco": detalhe.get("numeroAtaRegistroPreco"),
-        "dataVigenciaInicio": inicio,
-        "dataVigenciaFim": fim,
-        "cancelado": cancelado,
-        "dataCancelamento": cancelamento,
-        "situacaoCalculadaNaConsulta": situacao,
+        "orgao": original.get("nomeOrgao") or detalhe.get("orgaoCompra"),
+        "grupos": [g.get("nome") for g in registro.get("gruposIdentificados", [])],
+        "objeto": registro.get("objetoContratacao") or detalhe.get("objetoCompra"),
+        "possibilidadeAdesao": adesao,
+        "possibilidadeAdesaoPNCP": adesao_raw,
+        "validade": validade,
+        "dataVigenciaInicio": inicio_raw,
+        "dataVigenciaFim": fim_raw,
+        "quantidadeRegistrada": quantidade,
         "dataConsulta": datetime.now().astimezone().isoformat(timespec="seconds"),
-        "possibilidadeAdesao": detalhe.get("possibilidadeAdesao"),
-        "dataAtualizacao": detalhe.get("dataAtualizacao"),
-        "dataAtualizacaoGlobal": detalhe.get("dataAtualizacaoGlobal"),
-        "quantidadeContratosEmpenhosVinculados": len(contratos),
-        "quantidadeAdesoesIdentificadas": sum(1 for x in contratos if x.get("frutoAdesao") is True),
-        "contratosEmpenhos": contratos,
-        "documentos": documentos,
-        "saldoDisponivelPorItem": None,
-        "situacaoSaldo": "não confirmado: endpoints consultados não fornecem saldo atualizado por item",
+        "statusHTTP": status,
     }
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Piloto PNCP de vigência, contratos vinculados e documentos de atas.")
-    parser.add_argument("--limite", type=int, default=12, help="Número de atas distintas no piloto (padrão: 12).")
-    parser.add_argument("--pausa", type=float, default=0.7, help="Pausa entre atas (padrão: 0,7 segundo).")
-    parser.add_argument("--substituir", action="store_true", help="Substitui os arquivos de saída do piloto.")
+    parser = argparse.ArgumentParser(
+        description="Piloto simples: possibilidade de adesão e validade de atas PNCP."
+    )
+    parser.add_argument("--limite", type=int, default=12, help="Atas no piloto (padrão: 12).")
+    parser.add_argument("--pausa", type=float, default=0.7, help="Pausa entre consultas.")
+    parser.add_argument("--substituir", action="store_true", help="Substitui as saídas existentes.")
     args = parser.parse_args()
     if args.limite < 1 or args.pausa < 0:
-        raise ValueError("--limite deve ser maior que zero e --pausa não pode ser negativa.")
+        raise ValueError("--limite deve ser positivo e --pausa não pode ser negativa.")
     if not args.substituir and (SAIDA_JSON.exists() or SAIDA_CSV.exists()):
-        raise FileExistsError("Saída do piloto já existe. Use --substituir para refazer.")
-    resultados = carregar()
-    amostra = selecionar(resultados, args.limite)
-    if not amostra:
-        raise ValueError("Nenhuma ata válida foi encontrada em atas_interesse.json.")
+        raise FileExistsError("Saídas já existem. Use --substituir para refazer.")
 
-    saidas: list[dict[str, Any]] = []
+    amostra = selecionar(carregar(), args.limite)
+    if not amostra:
+        raise ValueError("Nenhuma ata válida encontrada em dados/atas_interesse.json.")
+
+    resultados: list[dict[str, Any]] = []
     erros: list[dict[str, str]] = []
     with requests.Session() as sessao:
         for i, registro in enumerate(amostra, 1):
-            ata_id = registro["numeroControlePNCPAta"]
             try:
-                chave = decompor(ata_id)
-                consulta = consultar_ata(sessao, chave)
-                saidas.append({
-                    "numeroControlePNCPAta": ata_id,
-                    "numeroControlePNCPCompra": (registro.get("registroOriginal") or {}).get("numeroControlePNCPCompra"),
-                    "grupos": [x.get("nome") for x in registro.get("gruposIdentificados", [])],
-                    "objetoContratacao": registro.get("objetoContratacao"),
-                    "orgao": (registro.get("registroOriginal") or {}).get("nomeOrgao"),
-                    **consulta,
-                })
+                item = consultar_ata(sessao, registro)
+                resultados.append(item)
                 print(
-                    f"{i}/{len(amostra)} — {ata_id} — {consulta['situacaoCalculadaNaConsulta']} — "
-                    f"contratos/empenhos: {consulta['quantidadeContratosEmpenhosVinculados']} — "
-                    f"documentos: {len(consulta['documentos'])}"
+                    f"{i}/{len(amostra)} — {item['numeroControlePNCPAta']} — "
+                    f"Adesão: {item['possibilidadeAdesao']} — Validade: {item['validade']}"
                 )
             except (requests.RequestException, ValueError, KeyError, TypeError) as exc:
-                erros.append({"numeroControlePNCPAta": ata_id, "erro": f"{type(exc).__name__}: {exc}"})
-                print(f"{i}/{len(amostra)} — ERRO — {ata_id}: {exc}")
+                erros.append({
+                    "numeroControlePNCPAta": str(registro.get("numeroControlePNCPAta")),
+                    "erro": f"{type(exc).__name__}: {exc}",
+                })
+                print(f"{i}/{len(amostra)} — ERRO — {exc}")
             if i < len(amostra):
                 time.sleep(args.pausa)
 
     documento = {
         "metadados": {
-            "versao": 1,
             "geradoEm": datetime.now().astimezone().isoformat(timespec="seconds"),
-            "fonte": "API Consulta PNCP — detalhe da ata, contratos/empenhos vinculados e documentos",
-            "endpoints": [
-                "/v1/orgaos/{cnpj}/compras/{anoCompra}/{sequencialCompra}/atas/{sequencialAta}",
-                "/v1/orgaos/{cnpj}/compras/{ano}/{sequencial}/atas/{sequencialAta}/contratos",
-                "/v1/orgaos/{cnpj}/compras/{anoCompra}/{sequencialCompra}/atas/{sequencialAta}/arquivos",
-            ],
+            "fonte": "API oficial PNCP — detalhe individual da ata",
             "atasSelecionadas": len(amostra),
-            "consultasComSucesso": len(saidas),
+            "consultasComSucesso": len(resultados),
             "consultasComErro": len(erros),
-            "saldo": "Não calculado. A consulta de contratos/empenhos não comprova, isoladamente, consumo integral nem saldo remanescente por item.",
+            "criterios": ["possibilidade de adesão", "validade na data da consulta"],
+            "quantitativo": "Exibido somente se explicitamente retornado no detalhe; sem cálculo de saldo.",
+            "naoConsultaContratosEmpenhosDocumentos": True,
             "naoAlteraDadosOriginais": True,
         },
-        "resultados": saidas,
+        "resultados": resultados,
         "erros": erros,
     }
     SAIDA_JSON.parent.mkdir(parents=True, exist_ok=True)
-    SAIDA_JSON.write_text(json.dumps(documento, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    SAIDA_JSON.write_text(
+        json.dumps(documento, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+    )
+    campos = [
+        "numeroControlePNCPAta", "numeroControlePNCPCompra", "numeroAtaRegistroPreco",
+        "orgao", "grupos", "objeto", "possibilidadeAdesao", "validade",
+        "dataVigenciaInicio", "dataVigenciaFim", "quantidadeRegistrada", "dataConsulta",
+    ]
     with SAIDA_CSV.open("w", encoding="utf-8-sig", newline="") as arquivo:
-        campos = [
-            "numeroControlePNCPAta", "numeroControlePNCPCompra", "grupos", "orgao",
-            "situacaoCalculadaNaConsulta", "dataVigenciaInicio", "dataVigenciaFim",
-            "cancelado", "dataCancelamento", "possibilidadeAdesao",
-            "quantidadeContratosEmpenhosVinculados", "quantidadeAdesoesIdentificadas",
-            "quantidadeDocumentos", "situacaoSaldo",
-        ]
         escritor = csv.DictWriter(arquivo, fieldnames=campos, delimiter=";")
         escritor.writeheader()
-        for item in saidas:
-            linha = {k: item.get(k) for k in campos if k != "quantidadeDocumentos"}
+        for item in resultados:
+            linha = {campo: item.get(campo) for campo in campos}
             linha["grupos"] = " | ".join(str(x) for x in item.get("grupos", []))
-            linha["quantidadeDocumentos"] = len(item.get("documentos", []))
             escritor.writerow(linha)
 
-    print("\nPILOTO DE VIGÊNCIA E SALDO CONCLUÍDO")
+    print("\nPILOTO CONCLUÍDO")
     print(f"Atas selecionadas: {len(amostra)}")
-    print(f"Consultas concluídas: {len(saidas)}")
+    print(f"Consultas concluídas: {len(resultados)}")
     print(f"Erros: {len(erros)}")
-    print(f"Com vigência calculável: {sum(1 for x in saidas if x['situacaoCalculadaNaConsulta'] in ('vigente','vencida','cancelada','ainda não iniciada'))}")
-    print(f"Saldo confirmado: 0 (não é fornecido diretamente pelos endpoints consultados)")
+    print(f"Adesão permitida: {sum(x['possibilidadeAdesao'] == 'Sim' for x in resultados)}")
+    print(f"Atas válidas: {sum(x['validade'] == 'Válida' for x in resultados)}")
     print(f"JSON: {SAIDA_JSON}")
-    print(f"CSV:  {SAIDA_CSV}")
+    print(f"CSV: {SAIDA_CSV}")
     print("Nenhum dado original foi alterado.")
-    return 0 if saidas else 1
+    return 0 if resultados else 1
 
 
 if __name__ == "__main__":

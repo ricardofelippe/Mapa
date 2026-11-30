@@ -8,7 +8,7 @@
 <style>
 .app-shell{max-width:1440px;margin:auto;padding:38px max(4vw,20px) 70px}
 .app-head{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;margin-bottom:26px}.app-head h1{font:800 clamp(28px,4vw,42px)/1.1 Manrope;margin:8px 0;color:var(--navy)}.app-head p{color:var(--muted);max-width:680px;margin:0;font-size:13px}
-.load-panel{background:#fff;border:1px solid var(--line);border-radius:10px;padding:20px 22px;display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap;margin-bottom:18px}.load-panel strong{display:block;font:700 14px Manrope}.load-panel small{display:block;color:var(--muted);font-size:11px;margin-top:4px}.file-pick{display:inline-flex;align-items:center;gap:9px;background:var(--navy);color:white;padding:11px 15px;border-radius:6px;font-size:12px;font-weight:700;cursor:pointer}.file-pick{position:relative;overflow:hidden}.file-pick input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}.privacy{color:#507d76;font-size:11px;margin-top:8px}
+.load-panel{background:#fff;border:1px solid var(--line);border-radius:10px;padding:20px 22px;display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap;margin-bottom:18px}.load-panel strong{display:block;font:700 14px Manrope}.load-panel small{display:block;color:var(--muted);font-size:11px;margin-top:4px}.file-control input{display:block;max-width:280px;font:12px "DM Sans";color:var(--ink);padding:8px;border:1px solid var(--line);border-radius:6px;background:#fff}.file-control input::file-selector-button{background:var(--navy);color:#fff;border:0;border-radius:5px;padding:9px 12px;margin-right:10px;font:700 11px "DM Sans";cursor:pointer}.privacy{color:#507d76;font-size:11px;margin-top:8px}
 .notice{background:#f2f6f5;border-left:3px solid #6eb8b6;padding:12px 15px;color:#536a72;font-size:11px;margin:14px 0 20px}
 .stats{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin:18px 0}.stat{background:white;border:1px solid var(--line);border-radius:8px;padding:15px}.stat span{display:block;color:var(--muted);font:10px 'DM Mono';text-transform:uppercase}.stat strong{display:block;font:800 24px Manrope;color:var(--navy);margin-top:4px}.stat small{color:var(--muted);font-size:10px}
 .filters{display:grid;grid-template-columns:minmax(180px,2fr) repeat(3,minmax(140px,1fr));gap:10px;background:white;border:1px solid var(--line);border-radius:9px;padding:14px;margin:18px 0}.filters label{display:block;font-size:10px;font-weight:700;color:var(--muted);margin-bottom:5px}.filters input,.filters select{width:100%;padding:10px;border:1px solid var(--line);border-radius:5px;background:#fff;color:var(--ink);font:12px 'DM Sans'}
@@ -21,7 +21,7 @@
 <header class="topbar"><a class="brand" href="index.html"><span class="brand-mark">PN</span><span><strong>Pesquisa de Atas</strong><small>Plataforma de consulta e inteligência</small></span></a><nav><a href="index.html">Início</a><a class="active" href="oportunidades.html">Oportunidades</a><a href="pdc.html">PDC</a><a href="https://pncp.gov.br/" target="_blank" rel="noopener">Portal PNCP ↗</a></nav></header>
 <main class="app-shell">
 <div class="app-head"><div><div class="eyebrow">PAINEL DE TRIAGEM · VERSÃO INICIAL</div><h1>Oportunidades de adesão</h1><p>Atas organizadas por compatibilidade temática, possibilidade de adesão e prazo de vigência. A prioridade é uma triagem para orientar a análise, não uma probabilidade de sucesso.</p></div></div>
-<section class="load-panel"><div><strong>Carregar resultado da pesquisa</strong><small>Selecione o arquivo <code>atas_priorizadas.json</code> gerado pelo classificador.</small><div class="privacy">O arquivo é processado somente neste navegador; não é enviado a um servidor.</div><div id="loadStatus" class="doc-status" role="status">Aguardando seleção do arquivo.</div></div><label class="file-pick">Selecionar JSON <input id="jsonFile" type="file" accept=".json,application/json"></label></section>
+<section class="load-panel"><div><strong>Carregar resultado da pesquisa</strong><small>Selecione o arquivo <code>atas_priorizadas.json</code> gerado pelo classificador.</small><div class="privacy">O arquivo é processado somente neste navegador; não é enviado a um servidor.</div><div id="loadStatus" class="doc-status" role="status">Aguardando seleção do arquivo.</div></div><div class="file-control"><input id="jsonFile" type="file" accept=".json,application/json"></div></section>
 <div class="notice">A validade e os dias restantes são conferidos com base na data de consulta gravada no arquivo. Antes de iniciar qualquer procedimento, confirme novamente a situação e as condições diretamente no PNCP e no órgão gerenciador. Quantidade registrada só será exibida quando houver informação expressa.</div>
 <section class="stats" aria-live="polite">
 <div class="stat"><span>Atas carregadas</span><strong id="sTotal">—</strong><small>Registros únicos</small></div>
@@ -46,17 +46,23 @@ const $=id=>document.getElementById(id);
 let atas=[];
 window.addEventListener("error",e=>{const s=$("loadStatus");if(s)s.textContent="Erro de JavaScript na página: "+(e.message||"verifique o console do navegador");});
 window.addEventListener("unhandledrejection",e=>{const s=$("loadStatus");if(s)s.textContent="Erro ao processar: "+String(e.reason&&e.reason.message||e.reason||"falha inesperada");});
-$("jsonFile").addEventListener("change",async e=>{
+$("jsonFile").addEventListener("change",e=>{
 const f=e.target.files&&e.target.files[0];if(!f)return;
-const status=$("loadStatus");status.textContent="Arquivo selecionado: "+f.name+". Lendo…";
+const status=$("loadStatus");status.textContent="Arquivo selecionado: "+f.name+". Lendo arquivo…";
+const reader=new FileReader();
+reader.onload=()=>{
 try{
-const doc=JSON.parse(await f.text());
+const doc=JSON.parse(String(reader.result||""));
 const lista=Array.isArray(doc)?doc:(doc&&Array.isArray(doc.resultados)?doc.resultados:(doc&&Array.isArray(doc.atas)?doc.atas:null));
-if(!lista)throw new Error("Não foi encontrada a lista 'resultados' no JSON. Selecione atas_priorizadas.json.");
-if(lista.length&&(!lista[0]||typeof lista[0]!=="object"))throw new Error("A lista do JSON não contém registros válidos.");
-atas=lista;updateStats();render();status.textContent=f.name+" carregado: "+atas.length+" atas.";
-}catch(err){atas=[];updateStats();$("cards").innerHTML='<div class="empty">'+safe(err.message||String(err))+'</div>';$("resultCount").textContent="Falha ao carregar";status.textContent="Erro: "+(err.message||String(err));}
+if(!lista)throw new Error("JSON lido, mas não contém uma lista 'resultados'.");
+if(lista.length&&(!lista[0]||typeof lista[0]!=="object"))throw new Error("A lista não contém registros válidos.");
+atas=lista;updateStats();render();status.textContent="SUCESSO: "+f.name+" carregado — "+atas.length+" atas.";
+}catch(err){atas=[];updateStats();$("cards").innerHTML='<div class="empty">'+safe(err.message||String(err))+'</div>';$("resultCount").textContent="Falha ao carregar";status.textContent="ERRO NA LEITURA: "+(err.message||String(err));}
+};
+reader.onerror=()=>{status.textContent="ERRO: o navegador não conseguiu ler o arquivo selecionado."};
+reader.readAsText(f,"UTF-8");
 });
+
 const grupos=["Gerenciamento de frotas","Combustíveis","Aquisição de veículos","Informática","Mobiliário","Material de expediente"];
 grupos.forEach(g=>{const o=document.createElement("option");o.value=g;o.textContent=g;$("grupo").append(o)});
 const fmtDate=v=>{if(!v)return "Não informada";const d=new Date(String(v).slice(0,10)+"T12:00:00");return isNaN(d)?"Não informada":d.toLocaleDateString("pt-BR")};

@@ -333,6 +333,7 @@ def executar() -> int:
             "avaliacoesGrupo": avaliacoes,
             "possibilidadeAdesao": adesao,
             "validadeNaConsulta": validade,
+            "dataVigenciaInicio": ata.get("dataVigenciaInicio"),
             "dataVigenciaFim": fim,
             "diasRestantesNaExecucao": dias,
             "urgenciaNaExecucao": urgencia,

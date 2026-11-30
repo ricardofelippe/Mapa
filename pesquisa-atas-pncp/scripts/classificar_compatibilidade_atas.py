@@ -135,12 +135,22 @@ def avaliar(texto: str, regras: dict[str, list[re.Pattern[str]]]) -> dict[str, A
     diretas = [p.pattern for p in regras["diretas"] if p.search(texto)]
     parciais = [p.pattern for p in regras["parciais"] if p.search(texto)]
 
+    if exclusoes and diretas:
+        return {
+            "compatibilidade": "Objeto misto / revisar",
+            "prioridade": "Média",
+            "motivos": [
+                "Há evidência direta, mas também termos de exclusão; revisar o objeto completo.",
+                "Termos de exclusão: " + "; ".join(exclusoes),
+            ],
+            "evidencias": diretas + parciais,
+        }
     if exclusoes:
         return {
             "compatibilidade": "Incompatível",
             "prioridade": "Baixa",
             "motivos": ["Regra de exclusão acionada: " + "; ".join(exclusoes)],
-            "evidencias": diretas + parciais,
+            "evidencias": parciais,
         }
     if diretas:
         return {

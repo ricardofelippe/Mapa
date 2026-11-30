@@ -45,7 +45,7 @@ def main():
     for i, (desc, info) in enumerate(ranking[:args.top], 1):
         print(f"{i:02d}. [{info['quantidade']} itens] {desc[:260]}")
     print(f"\nDescrições pendentes distintas: {len(descricoes)}")
-    print("Relatório analítico בלבד. Nenhuma classificação foi aplicada.")
+    print("Relatório apenas analítico. Nenhuma classificação foi aplicada.")
 
 if __name__ == "__main__":
     main()

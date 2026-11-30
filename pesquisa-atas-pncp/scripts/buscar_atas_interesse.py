@@ -1,4 +1,4 @@
-"""Localiza atas de interesse em quatro grupos prioritários.
+"""Localiza atas de interesse em seis grupos prioritários.
 
 Lê a base já filtrada dados/atas_classificacao.json.
 Não consulta a API PNCP e não altera a base original.
@@ -77,6 +77,30 @@ GRUPOS: dict[str, dict[str, Any]] = {
             r"\btablets?\b", r"\bmonitores? de computador\b",
         ],
     },
+    "mobiliario": {
+        "nome": "Mobiliário",
+        "padroes": [
+            r"\\bmobiliarios?\\b", r"\\bmoveis? (?:de escritorio|escolares?|corporativos?|administrativos?)\\b",
+            r"\\bmesas? (?:de escritorio|de trabalho|escolares?)\\b",
+            r"\\bcadeiras?\\b", r"\\bpoltronas?\\b", r"\\bsofas?\\b",
+            r"\\barmarios?\\b", r"\\bestantes?\\b", r"\\bgaveteiros?\\b",
+            r"\\bconjuntos? escolares?\\b", r"\\bcarteiras? escolares?\\b",
+            r"\\bmobiliario hospitalar\\b",
+        ],
+    },
+    "material_expediente": {
+        "nome": "Material de expediente",
+        "padroes": [
+            r"\\bmaterial(?:is)? de expediente\\b", r"\\bmateriais? de escritorio\\b",
+            r"\\bpapelaria\\b", r"\\bpapel(?: sulfite| a4| oficio)?\\b",
+            r"\\bcanetas?\\b", r"\\blapis(?:es)?\\b", r"\\bborrachas?\\b",
+            r"\\bmarcadores? de texto\\b", r"\\bgrampeadores?\\b",
+            r"\\bgrampos? para papel\\b", r"\\bclips?\\b",
+            r"\\bpastas? (?:arquivo|suspensas?|classificadoras?)\\b",
+            r"\\benvelopes?\\b", r"\\bblocos? (?:de notas?|adesivos?)\\b",
+            r"\\bfita adesiva\\b",
+        ],
+    },
 }
 
 def compilar() -> dict[str, list[tuple[str, re.Pattern[str]]]]:
@@ -136,7 +160,7 @@ def executar() -> int:
             "atasComCorrespondencia": len(resultados),
             "atasSemCorrespondencia": len(registros) - len(resultados),
             "registrosSemDescricao": sem_descricao,
-            "criterio": "Busca lexical inicial por quatro grupos prioritários; uma ata pode pertencer a mais de um grupo.",
+            "criterio": "Busca lexical inicial por seis grupos prioritários; uma ata pode pertencer a mais de um grupo.",
             "naoConsultaApi": True,
             "naoAlteraBaseOriginal": True,
         },

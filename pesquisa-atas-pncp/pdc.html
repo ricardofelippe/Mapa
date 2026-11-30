@@ -1104,6 +1104,7 @@
 <ul>
 <li>Confirmada a gravação dos arquivos de implementação no GitHub e a releitura dos conteúdos atualizados.</li>
 <li>Foram verificadas estaticamente a presença dos controles, a seleção em lote, a geração do texto, a ação de cópia e a reinicialização da seleção ao carregar outro JSON.</li>
+<li>O bloco JavaScript novo de seleção/composição foi verificado com <code>node --check</code> (Node.js v22): sintaxe aprovada. Isso não substitui o teste funcional no navegador.</li>
 <li>A interface ainda depende do carregamento manual do arquivo <code>atas_priorizadas.json</code>; esta funcionalidade não implementa persistência remota nem publicação automática.</li>
 <li>O comportamento visual e a cópia devem ser confirmados no navegador com um JSON real. A inclusão do novo campo no JSON requer executar novamente o classificador.</li>
 <li>Não foi executada coleta contra o PNCP e não foi ativada automação de produção.</li>

@@ -103,15 +103,36 @@ def validar_priorizacao() -> tuple[int, int]:
     resultados = validar_estrutura("atas_priorizadas.json", "resultados")
     origem = validar_estrutura("atas_interesse.json", "resultados")
     ids_origem = {x["numeroControlePNCPAta"] for x in origem}
-    ids_saida = {x.get("numeroControlePNCPAta") for x in resultados}
-    if ids_saida != ids_origem:
-        raise ValueError("A priorização não corresponde integralmente à base consultada.")
+    ids_lista = [x.get("numeroControlePNCPAta") for x in resultados]
+    ids_saida = set(ids_lista)
+    if len(ids_lista) != len(ids_saida) or ids_saida != ids_origem:
+        raise ValueError(
+            "A priorização contém identificadores duplicados ou não corresponde "
+            "integralmente à base consultada."
+        )
     if not resultados:
         raise ValueError("A pesquisa não encontrou atas nos grupos; publicação interrompida.")
-    vinculos = sum(
-        len(x.get("avaliacoesGrupo", []))
-        for x in resultados if isinstance(x.get("avaliacoesGrupo"), list)
-    )
+
+    vinculos = 0
+    for ata in resultados:
+        avaliacoes = ata.get("avaliacoesGrupo")
+        if not isinstance(avaliacoes, list) or not avaliacoes:
+            raise ValueError(
+                f"Ata {ata['numeroControlePNCPAta']} sem avaliações de grupo válidas."
+            )
+        if not all(
+            isinstance(av, dict)
+            and isinstance(av.get("grupo"), str)
+            and av["grupo"].strip()
+            and isinstance(av.get("prioridade"), str)
+            and av["prioridade"].strip()
+            for av in avaliacoes
+        ):
+            raise ValueError(
+                f"Ata {ata['numeroControlePNCPAta']} contém avaliação de grupo incompleta."
+            )
+        vinculos += len(avaliacoes)
+
     if vinculos == 0:
         raise ValueError("A priorização não contém vínculos de grupo.")
     return len(resultados), vinculos
@@ -141,7 +162,11 @@ def main() -> int:
             ["--limite", "0", "--substituir"],
         )
         total_consulta, _ = validar_consulta_completa()
-        executar_etapa("classificação de compatibilidade e priorização", "classificar_compatibilidade_atas.py")
+        executar_etapa(
+            "classificação de compatibilidade e priorização",
+            "classificar_compatibilidade_atas.py",
+            ["--substituir"],
+        )
         total_priorizadas, vinculos = validar_priorizacao()
 
         relatorio = {

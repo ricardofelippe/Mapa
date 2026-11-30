@@ -14,6 +14,7 @@
 .filters{display:grid;grid-template-columns:minmax(180px,2fr) repeat(3,minmax(140px,1fr));gap:10px;background:white;border:1px solid var(--line);border-radius:9px;padding:14px;margin:18px 0}.filters label{display:block;font-size:10px;font-weight:700;color:var(--muted);margin-bottom:5px}.filters input,.filters select{width:100%;padding:10px;border:1px solid var(--line);border-radius:5px;background:#fff;color:var(--ink);font:12px 'DM Sans'}
 .result-head{display:flex;justify-content:space-between;align-items:center;margin:20px 0 12px;gap:12px}.result-head strong{font:700 14px Manrope}.result-head span{font-size:11px;color:var(--muted)}
 .cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.ata-card{background:white;border:1px solid var(--line);border-radius:9px;padding:17px 18px;min-width:0}.ata-top{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}.ata-id{font:10px 'DM Mono';color:#6b818c;overflow-wrap:anywhere}.priority{font:700 10px 'DM Mono';padding:5px 8px;border-radius:4px;white-space:nowrap;background:#edf3f3;color:#536b75}.priority.alta{background:#e4f3ed;color:#286c52}.priority.media{background:#fff3dc;color:#8a6426}.priority.baixa{background:#f0eeee;color:#776c6c}.ata-card h3{font:700 15px/1.35 Manrope;color:var(--navy);margin:11px 0 7px}.ata-object{font-size:12px;color:#526775;line-height:1.55;margin:0 0 12px}.tags{display:flex;flex-wrap:wrap;gap:6px;margin:9px 0}.tag{font-size:10px;color:#506873;background:#f0f5f5;padding:4px 7px;border-radius:4px}.ata-meta{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;border-top:1px solid var(--line);padding-top:12px;margin-top:12px}.ata-meta span{display:block;color:#82939c;font:9px 'DM Mono';text-transform:uppercase}.ata-meta strong{display:block;color:var(--ink);font-size:11px;margin-top:3px}.why{margin-top:10px;font-size:10px;color:#687b84;line-height:1.5}.details{margin-top:10px}.details summary{cursor:pointer;color:var(--blue);font-size:11px;font-weight:700}.details p{font-size:11px;color:#596e78}.official-links{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.official-link,.doc-load{display:inline-flex;align-items:center;border:1px solid #d5e1e3;border-radius:5px;padding:7px 9px;color:var(--blue);background:#fff;font:700 10px 'DM Sans';text-decoration:none;cursor:pointer}.doc-list{margin-top:9px;display:grid;gap:7px}.doc-item{padding:8px 10px;background:#f5f8f8;border-radius:5px;font-size:11px}.doc-item a{color:var(--blue);font-weight:700}.doc-item small{display:block;color:var(--muted);margin-top:3px}.doc-status{font-size:10px;color:var(--muted);margin-top:7px}.empty{background:white;border:1px dashed #c8d8db;border-radius:9px;padding:45px 20px;text-align:center;color:var(--muted);font-size:13px;grid-column:1/-1}
+.selection-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:10px 0 14px;padding:12px 14px;background:#f5f8f8;border:1px solid var(--line);border-radius:8px}.selection-actions{display:flex;gap:7px;flex-wrap:wrap}.selection-actions button,.mail-actions button{border:1px solid #cbdadd;border-radius:5px;padding:8px 11px;background:#fff;color:var(--blue);font:700 11px 'DM Sans';cursor:pointer}.selection-actions button.primary,.mail-actions button.primary{background:var(--navy);color:#fff;border-color:var(--navy)}.selection-count{font:700 12px Manrope;color:var(--navy)}.ata-select-row{display:flex;align-items:center;gap:7px;margin-bottom:10px;color:#526775;font-size:11px}.ata-select-row input{accent-color:var(--navy);width:15px;height:15px}.mail-panel{margin:20px 0;background:#fff;border:1px solid var(--line);border-radius:9px;padding:20px}.mail-panel h2{font:700 18px Manrope;color:var(--navy);margin:0 0 6px}.mail-panel p{font-size:11px;color:var(--muted);margin:0 0 14px}.mail-panel label{display:block;font-size:10px;font-weight:700;color:var(--muted);margin:10px 0 5px}.mail-panel input,.mail-panel textarea{width:100%;box-sizing:border-box;padding:10px;border:1px solid var(--line);border-radius:5px;color:var(--ink);font:12px 'DM Sans'}.mail-panel textarea{min-height:300px;resize:vertical;line-height:1.6}.mail-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.mail-status{font-size:11px;color:#507d76;margin-top:9px;min-height:16px}
 @media(max-width:850px){.stats{grid-template-columns:repeat(3,1fr)}.filters{grid-template-columns:repeat(2,minmax(0,1fr))}.cards{grid-template-columns:1fr}}
 @media(max-width:520px){.app-head{display:block}.stats{grid-template-columns:repeat(2,1fr)}.filters{grid-template-columns:1fr}.ata-meta{grid-template-columns:repeat(2,1fr)}}
 </style></head>
@@ -37,13 +38,17 @@
 <div><label for="vigencia">Vigência</label><select id="vigencia"><option value="">Todas</option><option value="30">Até 30 dias</option><option value="60">Até 60 dias</option><option value="validas">Mais de 60 dias</option><option value="vencidas">Vencidas</option></select></div>
 </section>
 <div class="result-head"><strong>Atas classificadas</strong><span id="resultCount">Carregue o JSON para começar</span></div>
-<section id="cards" class="cards"><div class="empty">Selecione o arquivo JSON para visualizar e ordenar as atas.</div></section>
+<div class="selection-bar"><span class="selection-count" id="selectionCount">0 atas selecionadas para o e-mail</span><div class="selection-actions"><button type="button" id="selectVisible">Selecionar resultados filtrados</button><button type="button" id="clearSelection">Limpar seleção</button><button type="button" class="primary" id="generateEmail">Gerar e-mail</button></div></div>
+<section id="cards" class="cards"><div class="empty">Selecione o arquivo JSON para visualizar e ordenar as atas.</div><section class="mail-panel" id="mailPanel" hidden><h2>Prévia do e-mail</h2><p>Revise e edite o texto antes de copiar. Os dados são extraídos dos registros selecionados.</p><label for="mailSubject">Assunto</label><input id="mailSubject" type="text" value="Oportunidades identificadas – Atas de Registro de Preços"><label for="mailBody">Mensagem</label><textarea id="mailBody" spellcheck="true"></textarea><div class="mail-actions"><button type="button" class="primary" id="copyEmail">Copiar e-mail</button><button type="button" id="closeEmail">Fechar prévia</button></div><div class="mail-status" id="mailStatus" role="status"></div></section>
+</section>
 </main>
 <footer><div class="footer-brand"><span class="brand-mark">PN</span><strong>Pesquisa de Atas · PNCP</strong></div><p>Triagem de dados públicos. A decisão de adesão depende da confirmação documental e das regras aplicáveis.</p><small>Interface inicial · Consulte o PDC para conhecer critérios e limitações.</small></footer>
 <script>
 (()=> {
 const $=id=>document.getElementById(id);
 let atas=[];
+let idsSelecionados=new Set();
+let linhasVisiveis=[];
 window.addEventListener("error",e=>{const s=$("loadStatus");if(s)s.textContent="Erro de JavaScript na página: "+(e.message||"verifique o console do navegador");});
 window.addEventListener("unhandledrejection",e=>{const s=$("loadStatus");if(s)s.textContent="Erro ao processar: "+String(e.reason&&e.reason.message||e.reason||"falha inesperada");});
 window.carregarAtasSelecionadas=function(files){
@@ -57,7 +62,7 @@ const doc=JSON.parse(String(reader.result||""));
 const lista=Array.isArray(doc)?doc:(doc&&Array.isArray(doc.resultados)?doc.resultados:(doc&&Array.isArray(doc.atas)?doc.atas:null));
 if(!lista)throw new Error("O JSON foi lido, mas não contém a lista 'resultados'.");
 if(lista.length&&(!lista[0]||typeof lista[0]!=="object"))throw new Error("A lista do JSON contém registros inválidos.");
-atas=lista;updateStats();render();
+atas=lista;idsSelecionados.clear();updateStats();render();
 status.textContent="SUCESSO: "+f.name+" carregado — "+atas.length+" atas.";
 }catch(err){
 atas=[];updateStats();
@@ -115,6 +120,7 @@ const da=days(a.dataVigenciaFim),db=days(b.dataVigenciaFim);
 return (da??999999)-(db??999999);
 });
 $("resultCount").textContent=rows.length+" de "+atas.length+" atas";
+linhasVisiveis=rows;
 $("cards").innerHTML=rows.length?rows.map(a=>{
 const av=groupsOf(a).filter(x=>(!g||x.grupo===g)&&(!p||x.prioridade===p));
 const top=av.slice().sort((x,y)=>(priorityRank[x.prioridade]??4)-(priorityRank[y.prioridade]??4))[0]||best(a);
@@ -123,9 +129,59 @@ const cls=top.prioridade==="Alta"?"alta":top.prioridade==="Média"?"media":top.p
 const tags=av.map(x=>'<span class="tag">'+safe(x.grupo)+' · '+safe(x.prioridade)+'</span>').join("");
 const reasons=[...new Set(av.flatMap(x=>x.motivos||[]))];
 const ep=pncpEndpoints(a),key=safe(a.numeroControlePNCPAta||"");
-return '<article class="ata-card"><div class="ata-top"><span class="ata-id">'+safe(a.numeroAtaRegistroPreco||a.numeroControlePNCPAta||"Ata sem número")+'</span><span class="priority '+cls+'">'+safe(top.prioridade||"Revisar")+'</span></div><h3>'+safe(a.orgao||"Órgão não informado")+'</h3><p class="ata-object">'+safe(a.objeto||"Objeto não informado")+'</p><div class="tags">'+tags+'</div><div class="ata-meta"><div><span>Adesão</span><strong>'+safe(a.possibilidadeAdesao||"Não informado")+'</strong></div><div><span>Validade na consulta</span><strong>'+safe(a.validadeNaConsulta||"Não confirmada")+'</strong></div><div><span>Fim da vigência</span><strong>'+fmtDate(a.dataVigenciaFim)+'</strong></div><div><span>Prazo restante</span><strong>'+safe(daysText)+'</strong></div><div><span>Quantidade registrada</span><strong>'+safe(a.quantidadeRegistrada??"Não informada")+'</strong></div><div><span>Data da consulta</span><strong>'+fmtDate(a.dataConsulta)+'</strong></div></div><div class="official-links">'+(ep?'<a class="official-link" href="'+ep.ata+'" target="_blank" rel="noopener">Registro oficial no PNCP ↗</a><button class="doc-load" type="button" data-docs="'+key+'">Carregar documentos oficiais</button>':'<span class="doc-status">Identificador PNCP em formato não reconhecido; link automático indisponível.</span>')+'</div><div class="doc-list" id="docs-'+key.replace(/[^a-zA-Z0-9]/g,"-")+'"></div><details class="details"><summary>Ver justificativa e detalhes</summary><p><b>Motivos:</b> '+safe(reasons.join(" · ")||"Sem justificativa registrada")+'</p><p><b>Controle PNCP:</b> '+safe(a.numeroControlePNCPAta||"Não informado")+'</p><p><b>Grupos identificados:</b> '+safe((a.grupoOriginal||[]).join(", ")||"Não informado")+'</p></details></article>';
+return '<article class="ata-card"><div class="ata-select-row"><label><input type="checkbox" data-select-ata="'+key+'" '+(idsSelecionados.has(String(a.numeroControlePNCPAta||""))?"checked":"")+'> Incluir no e-mail</label></div><div class="ata-top"><span class="ata-id">'+safe(a.numeroAtaRegistroPreco||a.numeroControlePNCPAta||"Ata sem número")+'</span><span class="priority '+cls+'">'+safe(top.prioridade||"Revisar")+'</span></div><h3>'+safe(a.orgao||"Órgão não informado")+'</h3><p class="ata-object">'+safe(a.objeto||"Objeto não informado")+'</p><div class="tags">'+tags+'</div><div class="ata-meta"><div><span>Adesão</span><strong>'+safe(a.possibilidadeAdesao||"Não informado")+'</strong></div><div><span>Validade na consulta</span><strong>'+safe(a.validadeNaConsulta||"Não confirmada")+'</strong></div><div><span>Fim da vigência</span><strong>'+fmtDate(a.dataVigenciaFim)+'</strong></div><div><span>Prazo restante</span><strong>'+safe(daysText)+'</strong></div><div><span>Quantidade registrada</span><strong>'+safe(a.quantidadeRegistrada??"Não informada")+'</strong></div><div><span>Data da consulta</span><strong>'+fmtDate(a.dataConsulta)+'</strong></div></div><div class="official-links">'+(ep?'<a class="official-link" href="'+ep.ata+'" target="_blank" rel="noopener">Registro oficial no PNCP ↗</a><button class="doc-load" type="button" data-docs="'+key+'">Carregar documentos oficiais</button>':'<span class="doc-status">Identificador PNCP em formato não reconhecido; link automático indisponível.</span>')+'</div><div class="doc-list" id="docs-'+key.replace(/[^a-zA-Z0-9]/g,"-")+'"></div><details class="details"><summary>Ver justificativa e detalhes</summary><p><b>Motivos:</b> '+safe(reasons.join(" · ")||"Sem justificativa registrada")+'</p><p><b>Controle PNCP:</b> '+safe(a.numeroControlePNCPAta||"Não informado")+'</p><p><b>Grupos identificados:</b> '+safe((a.grupoOriginal||[]).join(", ")||"Não informado")+'</p></details></article>';
 }).join(""):'<div class="empty">Nenhuma ata corresponde aos filtros selecionados.</div>';
 }
+function atualizarContadorSelecao(){
+$("selectionCount").textContent=idsSelecionados.size+" ata(s) selecionada(s) para o e-mail";
+}
+function montarEmail(){
+const selecionadas=atas.filter(a=>idsSelecionados.has(String(a.numeroControlePNCPAta||"")));
+if(!selecionadas.length){$("mailStatus").textContent="Selecione ao menos uma ata antes de gerar o e-mail.";return;}
+const blocos=selecionadas.map((a,i)=>{
+const ep=pncpEndpoints(a);
+const inicio=fmtDate(a.dataVigenciaInicio);
+const fim=fmtDate(a.dataVigenciaFim);
+const link=ep?ep.ata:"Link oficial não disponível automaticamente";
+const id=a.numeroAtaRegistroPreco||a.numeroControlePNCPAta||"Não informado";
+return (i+1)+". "+id+" — "+(a.orgao||"Órgão não informado")+"\n"+
+"Objeto: "+(a.objeto||"Não informado")+"\n"+
+"Vigência: "+inicio+" a "+fim+"\n"+
+"Validade na consulta: "+(a.validadeNaConsulta||"Não confirmada")+"\n"+
+"Possibilidade de adesão: "+(a.possibilidadeAdesao||"Não informada")+"\n"+
+"Consulta oficial: "+link;
+});
+const texto="Prezados,\n\nEncaminho, para conhecimento e avaliação, oportunidades identificadas no levantamento de Atas de Registro de Preços disponíveis para eventual adesão.\n\n"+
+blocos.join("\n\n")+
+"\n\nAs informações têm caráter preliminar. Antes de qualquer encaminhamento, devem ser confirmadas a situação atual da ata, a compatibilidade do objeto, os quantitativos disponíveis, as condições de fornecimento e os demais requisitos legais e administrativos aplicáveis à eventual adesão. A indicação de possibilidade de adesão no PNCP não representa autorização automática.\n\nAtenciosamente,";
+$("mailBody").value=texto;
+$("mailSubject").value="Oportunidades identificadas – "+selecionadas.length+" ata(s) de Registro de Preços";
+$("mailPanel").hidden=false;
+$("mailStatus").textContent=selecionadas.length+" ata(s) incluída(s). Revise o texto antes de copiar.";
+$("mailPanel").scrollIntoView({behavior:"smooth",block:"start"});
+}
+$("cards").addEventListener("change",e=>{
+const input=e.target.closest("[data-select-ata]");if(!input)return;
+const id=String(input.dataset.selectAta||"");
+if(input.checked)idsSelecionados.add(id);else idsSelecionados.delete(id);
+atualizarContadorSelecao();
+});
+$("selectVisible").addEventListener("click",()=>{
+linhasVisiveis.forEach(a=>{const id=String(a.numeroControlePNCPAta||"");if(id)idsSelecionados.add(id);});
+render();atualizarContadorSelecao();
+});
+$("clearSelection").addEventListener("click",()=>{idsSelecionados.clear();render();atualizarContadorSelecao();$("mailPanel").hidden=true;});
+$("generateEmail").addEventListener("click",montarEmail);
+$("closeEmail").addEventListener("click",()=>{$("mailPanel").hidden=true;});
+$("copyEmail").addEventListener("click",async()=>{
+const texto=$("mailBody").value;
+try{
+if(navigator.clipboard&&navigator.clipboard.writeText){await navigator.clipboard.writeText(texto);}
+else{const area=$("mailBody");area.focus();area.select();if(!document.execCommand("copy"))throw new Error("Cópia não autorizada pelo navegador.");}
+$("mailStatus").textContent="Texto copiado. Cole-o no corpo da mensagem do seu e-mail.";
+}catch(err){$("mailStatus").textContent="Não foi possível copiar automaticamente. Selecione o texto e copie manualmente.";}
+});
+atualizarContadorSelecao();
 $("cards").addEventListener("click",async e=>{
 const btn=e.target.closest(".doc-load");if(!btn)return;
 const id=btn.dataset.docs,ep=pncpEndpoints({numeroControlePNCPAta:id});if(!ep)return;

@@ -80,7 +80,7 @@ REGRAS: dict[str, dict[str, list[str]]] = {
         "diretas": [
             r"(?:aquisicao|compra|fornecimento) de (?:equipamentos? de informatica|computadores?|notebooks?|desktops?|servidores?)",
             r"aquisicao de (?:microcomputadores?|workstations?|estacoes? de trabalho)",
-            r"(?:aquisicao|fornecimento) de licencas? de software",
+            r"(?:aquisicao|fornecimento) (?:eventual )?de licencas? de software",
             r"registro de precos para aquisicao de (?:equipamentos? de informatica|computadores?|notebooks?)",
             r"aquisicao de impressoras?", r"aquisicao de scanners?",
             r"aquisicao de monitores? (?:de computador|para computador)",
@@ -107,6 +107,7 @@ REGRAS: dict[str, dict[str, list[str]]] = {
             r"registro de precos para (?:eventual|futura)?\s*aquisicao de mobiliarios?",
             r"aquisicao de moveis? (?:de escritorio|escolares?|corporativos?|administrativos?)",
             r"mobiliario (?:administrativo|escolar|institucional|corporativo)",
+            r"aquisicao (?:centralizada )?de (?:itens? de )?mobiliario",
             r"aquisicao de mobiliario",
         ],
         "parciais": [
@@ -123,7 +124,7 @@ REGRAS: dict[str, dict[str, list[str]]] = {
     },
     "Material de expediente": {
         "diretas": [
-            r"(?:aquisicao|compra|fornecimento) de materiais? de expediente",
+            r"(?:aquisicao|compra|fornecimento) (?:eventual |futura )?de (?:itens? de )?materiais? de expediente",
             r"material de expediente", r"materiais? de escritorio",
             r"material de papelaria", r"itens? de papelaria",
             r"papel sulfite", r"papel a4", r"papel oficio",
@@ -170,10 +171,19 @@ def avaliar(
     # por si, o objeto de interesse do grupo correspondente.
     termos_servico = re.search(
         r"\b(?:contratacao|prestacao) de servicos? (?:continuados? )?"
+        r"(?:integrados? |especializados? |de natureza continuada )?"
         r"(?:de )?(?:manutencao|reparo|conserto|locacao|aluguel|transporte|"
-        r"lavagem|limpeza|gerenciamento)\b", texto
+        r"lavagem|limpeza|gerenciamento|abastecimento)\b", texto
     )
-    servico_incompativel = bool(termos_servico) and grupo != "Gerenciamento de frotas"
+    servico_integrado_com_fornecimento = (
+        grupo == "Combustíveis"
+        and re.search(r"\bprestacao de servicos?\b", texto)
+        and re.search(r"\bfornecimento de combustiveis?\b", texto)
+    )
+    servico_incompativel = (
+        (bool(termos_servico) or servico_integrado_com_fornecimento)
+        and grupo != "Gerenciamento de frotas"
+    )
 
     familias = {
         "Combustíveis": r"\b(?:combustivel|gasolina|etanol|diesel)\b",

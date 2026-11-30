@@ -41,7 +41,7 @@ def carregar() -> list[dict[str, Any]]:
     return doc["resultados"]
 
 
-def selecionar(resultados: list[dict[str, Any]], limite: int) -> list[dict[str, Any]]:
+def selecionar(resultados: list[dict[str, Any]], limite: int | None) -> list[dict[str, Any]]:
     """Seleciona atas distintas, distribuídas entre os grupos prioritários."""
     por_grupo: dict[str, list[dict[str, Any]]] = {}
     vistos: dict[str, set[str]] = {}
@@ -69,7 +69,7 @@ def selecionar(resultados: list[dict[str, Any]], limite: int) -> list[dict[str, 
                 if ata_id not in ids:
                     escolhidas.append(registro)
                     ids.add(ata_id)
-                    if len(escolhidas) >= limite:
+                    if limite is not None and len(escolhidas) >= limite:
                         return escolhidas
     return escolhidas
 
@@ -183,18 +183,18 @@ def consultar_ata(sessao: requests.Session, registro: dict[str, Any]) -> dict[st
 
 def main() -> int:
     parser = argparse.ArgumentParser(
-        description="Piloto simples: possibilidade de adesão e validade de atas PNCP."
+        description="Consulta em lote: possibilidade de adesão e validade de atas PNCP."
     )
-    parser.add_argument("--limite", type=int, default=12, help="Atas no piloto (padrão: 12).")
+    parser.add_argument("--limite", type=int, default=0, help="Limita a quantidade de atas; padrão 0 consulta todas as atas distintas.")
     parser.add_argument("--pausa", type=float, default=0.7, help="Pausa entre consultas.")
     parser.add_argument("--substituir", action="store_true", help="Substitui as saídas existentes.")
     args = parser.parse_args()
-    if args.limite < 1 or args.pausa < 0:
-        raise ValueError("--limite deve ser positivo e --pausa não pode ser negativa.")
+    if args.limite < 0 or args.pausa < 0:
+        raise ValueError("--limite não pode ser negativo e --pausa não pode ser negativa.")
     if not args.substituir and (SAIDA_JSON.exists() or SAIDA_CSV.exists()):
         raise FileExistsError("Saídas já existem. Use --substituir para refazer.")
 
-    amostra = selecionar(carregar(), args.limite)
+    amostra = selecionar(carregar(), args.limite or None)
     if not amostra:
         raise ValueError("Nenhuma ata válida encontrada em dados/atas_interesse.json.")
 
@@ -223,6 +223,7 @@ def main() -> int:
             "geradoEm": datetime.now().astimezone().isoformat(timespec="seconds"),
             "fonte": "API oficial PNCP — detalhe individual da ata",
             "atasSelecionadas": len(amostra),
+            "modo": "todas as atas distintas" if args.limite == 0 else f"limite de {args.limite} atas",
             "consultasComSucesso": len(resultados),
             "consultasComErro": len(erros),
             "criterios": ["possibilidade de adesão", "validade na data da consulta"],
@@ -250,8 +251,8 @@ def main() -> int:
             linha["grupos"] = " | ".join(str(x) for x in item.get("grupos", []))
             escritor.writerow(linha)
 
-    print("\nPILOTO CONCLUÍDO")
-    print(f"Atas selecionadas: {len(amostra)}")
+    print("\nCONSULTA EM LOTE CONCLUÍDA")
+    print(f"Atas distintas selecionadas: {len(amostra)}")
     print(f"Consultas concluídas: {len(resultados)}")
     print(f"Erros: {len(erros)}")
     print(f"Adesão permitida: {sum(x['possibilidadeAdesao'] == 'Sim' for x in resultados)}")

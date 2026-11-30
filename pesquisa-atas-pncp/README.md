@@ -8,9 +8,10 @@ Projeto independente hospedado em subdiretório do repositório `ricardofelippe/
 - `pdc.html`: Plano de Continuidade (documento mestre).
 - `assets/style.css`: identidade visual.
 - `docs/`: documentação técnica e versões PDF do PDC.
-- `src/`: código Python da coleta (a implementar).
-- `dados/`: dados estruturados (a implementar).
-- `.github/workflows/`: automações específicas do projeto (a implementar).
+- `scripts/`: scripts Python da coleta, preparação, filtragem, identificação de grupos, consulta individual e priorização.
+- `scripts/executar_pipeline.py`: coordenador da cadeia completa; interrompe em caso de erro e valida se todas as atas identificadas foram consultadas antes da priorização.
+- `dados/`: dados operacionais e resultados locais; permanece excluída do Git pelo `.gitignore`.
+- `.github/workflows/`: automação GitHub Actions (ainda não ativada; depende da definição de persistência segura dos dados operacionais).
 
 ## Publicação
 A publicação prevista é pelo GitHub Pages do repositório Mapa, mantendo o projeto isolado em `/pesquisa-atas-pncp/`. URL esperada: https://ricardofelippe.github.io/Mapa/pesquisa-atas-pncp/ . A disponibilidade depende da configuração atual do Pages e deverá ser verificada após o commit.

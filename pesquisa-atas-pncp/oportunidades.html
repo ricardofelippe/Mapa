@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Painel local de triagem e priorização de Atas de Registro de Preços do PNCP.">
+<title>Oportunidades | Pesquisa de Atas PNCP</title>
+<link rel="stylesheet" href="assets/style.css">
+<style>
+.app-shell{max-width:1440px;margin:auto;padding:38px max(4vw,20px) 70px}
+.app-head{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;margin-bottom:26px}.app-head h1{font:800 clamp(28px,4vw,42px)/1.1 Manrope;margin:8px 0;color:var(--navy)}.app-head p{color:var(--muted);max-width:680px;margin:0;font-size:13px}
+.load-panel{background:#fff;border:1px solid var(--line);border-radius:10px;padding:20px 22px;display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap;margin-bottom:18px}.load-panel strong{display:block;font:700 14px Manrope}.load-panel small{display:block;color:var(--muted);font-size:11px;margin-top:4px}.file-pick{display:inline-flex;align-items:center;gap:9px;background:var(--navy);color:white;padding:11px 15px;border-radius:6px;font-size:12px;font-weight:700;cursor:pointer}.file-pick input{display:none}.privacy{color:#507d76;font-size:11px;margin-top:8px}
+.notice{background:#f2f6f5;border-left:3px solid #6eb8b6;padding:12px 15px;color:#536a72;font-size:11px;margin:14px 0 20px}
+.stats{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin:18px 0}.stat{background:white;border:1px solid var(--line);border-radius:8px;padding:15px}.stat span{display:block;color:var(--muted);font:10px 'DM Mono';text-transform:uppercase}.stat strong{display:block;font:800 24px Manrope;color:var(--navy);margin-top:4px}.stat small{color:var(--muted);font-size:10px}
+.filters{display:grid;grid-template-columns:minmax(180px,2fr) repeat(3,minmax(140px,1fr));gap:10px;background:white;border:1px solid var(--line);border-radius:9px;padding:14px;margin:18px 0}.filters label{display:block;font-size:10px;font-weight:700;color:var(--muted);margin-bottom:5px}.filters input,.filters select{width:100%;padding:10px;border:1px solid var(--line);border-radius:5px;background:#fff;color:var(--ink);font:12px 'DM Sans'}
+.result-head{display:flex;justify-content:space-between;align-items:center;margin:20px 0 12px;gap:12px}.result-head strong{font:700 14px Manrope}.result-head span{font-size:11px;color:var(--muted)}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.ata-card{background:white;border:1px solid var(--line);border-radius:9px;padding:17px 18px;min-width:0}.ata-top{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}.ata-id{font:10px 'DM Mono';color:#6b818c;overflow-wrap:anywhere}.priority{font:700 10px 'DM Mono';padding:5px 8px;border-radius:4px;white-space:nowrap;background:#edf3f3;color:#536b75}.priority.alta{background:#e4f3ed;color:#286c52}.priority.media{background:#fff3dc;color:#8a6426}.priority.baixa{background:#f0eeee;color:#776c6c}.ata-card h3{font:700 15px/1.35 Manrope;color:var(--navy);margin:11px 0 7px}.ata-object{font-size:12px;color:#526775;line-height:1.55;margin:0 0 12px}.tags{display:flex;flex-wrap:wrap;gap:6px;margin:9px 0}.tag{font-size:10px;color:#506873;background:#f0f5f5;padding:4px 7px;border-radius:4px}.ata-meta{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;border-top:1px solid var(--line);padding-top:12px;margin-top:12px}.ata-meta span{display:block;color:#82939c;font:9px 'DM Mono';text-transform:uppercase}.ata-meta strong{display:block;color:var(--ink);font-size:11px;margin-top:3px}.why{margin-top:10px;font-size:10px;color:#687b84;line-height:1.5}.details{margin-top:10px}.details summary{cursor:pointer;color:var(--blue);font-size:11px;font-weight:700}.details p{font-size:11px;color:#596e78}.empty{background:white;border:1px dashed #c8d8db;border-radius:9px;padding:45px 20px;text-align:center;color:var(--muted);font-size:13px;grid-column:1/-1}
+@media(max-width:850px){.stats{grid-template-columns:repeat(3,1fr)}.filters{grid-template-columns:repeat(2,minmax(0,1fr))}.cards{grid-template-columns:1fr}}
+@media(max-width:520px){.app-head{display:block}.stats{grid-template-columns:repeat(2,1fr)}.filters{grid-template-columns:1fr}.ata-meta{grid-template-columns:repeat(2,1fr)}}
+</style></head>
+<body>
+<header class="topbar"><a class="brand" href="index.html"><span class="brand-mark">PN</span><span><strong>Pesquisa de Atas</strong><small>Plataforma de consulta e inteligência</small></span></a><nav><a href="index.html">Início</a><a class="active" href="oportunidades.html">Oportunidades</a><a href="pdc.html">PDC</a><a href="https://pncp.gov.br/" target="_blank" rel="noopener">Portal PNCP ↗</a></nav></header>
+<main class="app-shell">
+<div class="app-head"><div><div class="eyebrow">PAINEL DE TRIAGEM · VERSÃO INICIAL</div><h1>Oportunidades de adesão</h1><p>Atas organizadas por compatibilidade temática, possibilidade de adesão e prazo de vigência. A prioridade é uma triagem para orientar a análise, não uma probabilidade de sucesso.</p></div></div>
+<section class="load-panel"><div><strong>Carregar resultado da pesquisa</strong><small>Selecione o arquivo <code>atas_priorizadas.json</code> gerado pelo classificador.</small><div class="privacy">O arquivo é processado somente neste navegador; não é enviado a um servidor.</div></div><label class="file-pick">Selecionar JSON <input id="jsonFile" type="file" accept=".json,application/json"></label></section>
+<div class="notice">A validade e os dias restantes são conferidos com base na data de consulta gravada no arquivo. Antes de iniciar qualquer procedimento, confirme novamente a situação e as condições diretamente no PNCP e no órgão gerenciador. Quantidade registrada só será exibida quando houver informação expressa.</div>
+<section class="stats" aria-live="polite">
+<div class="stat"><span>Atas carregadas</span><strong id="sTotal">—</strong><small>Registros únicos</small></div>
+<div class="stat"><span>Prioridade alta</span><strong id="sAlta">—</strong><small>Por vínculo grupo-ata</small></div>
+<div class="stat"><span>Prioridade média</span><strong id="sMedia">—</strong><small>Exige conferência</small></div>
+<div class="stat"><span>Vigência até 30 dias</span><strong id="sPrazo">—</strong><small>Com base na data atual</small></div>
+<div class="stat"><span>Adesão permitida</span><strong id="sAdesao">—</strong><small>Conforme consulta gravada</small></div>
+</section>
+<section class="filters">
+<div><label for="q">Pesquisar</label><input id="q" type="search" placeholder="Órgão, objeto ou número da ata"></div>
+<div><label for="grupo">Grupo de interesse</label><select id="grupo"><option value="">Todos os grupos</option></select></div>
+<div><label for="prioridade">Prioridade</label><select id="prioridade"><option value="">Todas</option><option>Alta</option><option>Média</option><option>Revisar</option><option>Baixa</option></select></div>
+<div><label for="vigencia">Vigência</label><select id="vigencia"><option value="">Todas</option><option value="30">Até 30 dias</option><option value="60">Até 60 dias</option><option value="validas">Mais de 60 dias</option><option value="vencidas">Vencidas</option></select></div>
+</section>
+<div class="result-head"><strong>Atas classificadas</strong><span id="resultCount">Carregue o JSON para começar</span></div>
+<section id="cards" class="cards"><div class="empty">Selecione o arquivo JSON para visualizar e ordenar as atas.</div></section>
+</main>
+<footer><div class="footer-brand"><span class="brand-mark">PN</span><strong>Pesquisa de Atas · PNCP</strong></div><p>Triagem de dados públicos. A decisão de adesão depende da confirmação documental e das regras aplicáveis.</p><small>Interface inicial · Consulte o PDC para conhecer critérios e limitações.</small></footer>
+<script>
+(()=> {
+const $=id=>document.getElementById(id);
+let atas=[];
+const grupos=["Gerenciamento de frotas","Combustíveis","Aquisição de veículos","Informática","Mobiliário","Material de expediente"];
+grupos.forEach(g=>{const o=document.createElement("option");o.value=g;o.textContent=g;$("grupo").append(o)});
+const fmtDate=v=>{if(!v)return "Não informada";const d=new Date(String(v).slice(0,10)+"T12:00:00");return isNaN(d)?"Não informada":d.toLocaleDateString("pt-BR")};
+const days=v=>{if(!v)return null;const d=new Date(String(v).slice(0,10)+"T00:00:00");if(isNaN(d))return null;const n=new Date();n.setHours(0,0,0,0);return Math.ceil((d-n)/86400000)};
+const safe=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const priorityRank={"Alta":0,"Média":1,"Revisar":2,"Baixa":3};
+function groupsOf(a){return Array.isArray(a.avaliacoesGrupo)?a.avaliacoesGrupo:[]}
+function best(a){return groupsOf(a).slice().sort((x,y)=>(priorityRank[x.prioridade]??4)-(priorityRank[y.prioridade]??4))[0]||{}}
+function updateStats(){
+const links=atas.flatMap(a=>groupsOf(a));$("sTotal").textContent=atas.length;$("sAlta").textContent=links.filter(x=>x.prioridade==="Alta").length;$("sMedia").textContent=links.filter(x=>x.prioridade==="Média").length;
+$("sPrazo").textContent=atas.filter(a=>{const d=days(a.dataVigenciaFim);return d!==null&&d>=0&&d<=30}).length;
+$("sAdesao").textContent=atas.filter(a=>a.possibilidadeAdesao==="Sim").length;
+}
+function render(){
+const q=$("q").value.toLocaleLowerCase("pt-BR"),g=$("grupo").value,p=$("prioridade").value,v=$("vigencia").value;
+let rows=atas.filter(a=>{
+const av=groupsOf(a),hit=av.some(x=>(!g||x.grupo===g)&&(!p||x.prioridade===p));
+if((g||p)&&!hit)return false;
+if(!g&&!p&&av.length===0)return false;
+const hay=[a.numeroControlePNCPAta,a.numeroAtaRegistroPreco,a.orgao,a.objeto].join(" ").toLocaleLowerCase("pt-BR");
+if(q&&!hay.includes(q))return false;
+const d=days(a.dataVigenciaFim);
+if(v==="30"&&!(d!==null&&d>=0&&d<=30))return false;
+if(v==="60"&&!(d!==null&&d>=0&&d<=60))return false;
+if(v==="validas"&&!(d!==null&&d>60))return false;
+if(v==="vencidas"&&!(d!==null&&d<0))return false;
+return true;
+});
+rows.sort((a,b)=>{
+const pa=best(a).prioridade,pb=best(b).prioridade;
+const ra=priorityRank[pa]??4,rb=priorityRank[pb]??4;if(ra!==rb)return ra-rb;
+const da=days(a.dataVigenciaFim),db=days(b.dataVigenciaFim);
+return (da??999999)-(db??999999);
+});
+$("resultCount").textContent=rows.length+" de "+atas.length+" atas";
+$("cards").innerHTML=rows.length?rows.map(a=>{
+const av=groupsOf(a).filter(x=>(!g||x.grupo===g)&&(!p||x.prioridade===p));
+const top=av.slice().sort((x,y)=>(priorityRank[x.prioridade]??4)-(priorityRank[y.prioridade]??4))[0]||best(a);
+const d=days(a.dataVigenciaFim),daysText=d===null?"Não determinada":d<0?"Vencida há "+Math.abs(d)+" dias":d+" dias restantes";
+const cls=top.prioridade==="Alta"?"alta":top.prioridade==="Média"?"media":top.prioridade==="Baixa"?"baixa":"";
+const tags=av.map(x=>'<span class="tag">'+safe(x.grupo)+' · '+safe(x.prioridade)+'</span>').join("");
+const reasons=[...new Set(av.flatMap(x=>x.motivos||[]))];
+return '<article class="ata-card"><div class="ata-top"><span class="ata-id">'+safe(a.numeroAtaRegistroPreco||a.numeroControlePNCPAta||"Ata sem número")+'</span><span class="priority '+cls+'">'+safe(top.prioridade||"Revisar")+'</span></div><h3>'+safe(a.orgao||"Órgão não informado")+'</h3><p class="ata-object">'+safe(a.objeto||"Objeto não informado")+'</p><div class="tags">'+tags+'</div><div class="ata-meta"><div><span>Adesão</span><strong>'+safe(a.possibilidadeAdesao||"Não informado")+'</strong></div><div><span>Validade na consulta</span><strong>'+safe(a.validadeNaConsulta||"Não confirmada")+'</strong></div><div><span>Fim da vigência</span><strong>'+fmtDate(a.dataVigenciaFim)+'</strong></div><div><span>Prazo restante</span><strong>'+safe(daysText)+'</strong></div><div><span>Quantidade registrada</span><strong>'+safe(a.quantidadeRegistrada??"Não informada")+'</strong></div><div><span>Data da consulta</span><strong>'+fmtDate(a.dataConsulta)+'</strong></div></div><details class="details"><summary>Ver justificativa e detalhes</summary><p><b>Motivos:</b> '+safe(reasons.join(" · ")||"Sem justificativa registrada")+'</p><p><b>Controle PNCP:</b> '+safe(a.numeroControlePNCPAta||"Não informado")+'</p><p><b>Grupos identificados:</b> '+safe((a.grupoOriginal||[]).join(", ")||"Não informado")+'</p></details></article>';
+}).join(""):'<div class="empty">Nenhuma ata corresponde aos filtros selecionados.</div>';
+}
+$("jsonFile").addEventListener("change",async e=>{
+const f=e.target.files?.[0];if(!f)return;
+try{const doc=JSON.parse(await f.text());if(!doc||!Array.isArray(doc.resultados))throw new Error("O arquivo não contém a lista 'resultados' esperada.");
+atas=doc.resultados;updateStats();render();$("resultCount").textContent=atas.length+" atas carregadas";
+}catch(err){alert("Não foi possível ler o JSON: "+err.message);atas=[];updateStats();render();}
+});
+["q","grupo","prioridade","vigencia"].forEach(id=>$(id).addEventListener(id==="q"?"input":"change",render));
+})();
+</script></body></html>

@@ -8,7 +8,7 @@
 <style>
 .app-shell{max-width:1440px;margin:auto;padding:38px max(4vw,20px) 70px}
 .app-head{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;margin-bottom:26px}.app-head h1{font:800 clamp(28px,4vw,42px)/1.1 Manrope;margin:8px 0;color:var(--navy)}.app-head p{color:var(--muted);max-width:680px;margin:0;font-size:13px}
-.load-panel{background:#fff;border:1px solid var(--line);border-radius:10px;padding:20px 22px;display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap;margin-bottom:18px}.load-panel strong{display:block;font:700 14px Manrope}.load-panel small{display:block;color:var(--muted);font-size:11px;margin-top:4px}.file-pick{display:inline-flex;align-items:center;gap:9px;background:var(--navy);color:white;padding:11px 15px;border-radius:6px;font-size:12px;font-weight:700;cursor:pointer}.file-pick input{display:none}.privacy{color:#507d76;font-size:11px;margin-top:8px}
+.load-panel{background:#fff;border:1px solid var(--line);border-radius:10px;padding:20px 22px;display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap;margin-bottom:18px}.load-panel strong{display:block;font:700 14px Manrope}.load-panel small{display:block;color:var(--muted);font-size:11px;margin-top:4px}.file-pick{display:inline-flex;align-items:center;gap:9px;background:var(--navy);color:white;padding:11px 15px;border-radius:6px;font-size:12px;font-weight:700;cursor:pointer}.file-pick{position:relative;overflow:hidden}.file-pick input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}.privacy{color:#507d76;font-size:11px;margin-top:8px}
 .notice{background:#f2f6f5;border-left:3px solid #6eb8b6;padding:12px 15px;color:#536a72;font-size:11px;margin:14px 0 20px}
 .stats{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin:18px 0}.stat{background:white;border:1px solid var(--line);border-radius:8px;padding:15px}.stat span{display:block;color:var(--muted);font:10px 'DM Mono';text-transform:uppercase}.stat strong{display:block;font:800 24px Manrope;color:var(--navy);margin-top:4px}.stat small{color:var(--muted);font-size:10px}
 .filters{display:grid;grid-template-columns:minmax(180px,2fr) repeat(3,minmax(140px,1fr));gap:10px;background:white;border:1px solid var(--line);border-radius:9px;padding:14px;margin:18px 0}.filters label{display:block;font-size:10px;font-weight:700;color:var(--muted);margin-bottom:5px}.filters input,.filters select{width:100%;padding:10px;border:1px solid var(--line);border-radius:5px;background:#fff;color:var(--ink);font:12px 'DM Sans'}
@@ -100,9 +100,9 @@ const ep=pncpEndpoints(a),key=safe(a.numeroControlePNCPAta||"");
 return '<article class="ata-card"><div class="ata-top"><span class="ata-id">'+safe(a.numeroAtaRegistroPreco||a.numeroControlePNCPAta||"Ata sem número")+'</span><span class="priority '+cls+'">'+safe(top.prioridade||"Revisar")+'</span></div><h3>'+safe(a.orgao||"Órgão não informado")+'</h3><p class="ata-object">'+safe(a.objeto||"Objeto não informado")+'</p><div class="tags">'+tags+'</div><div class="ata-meta"><div><span>Adesão</span><strong>'+safe(a.possibilidadeAdesao||"Não informado")+'</strong></div><div><span>Validade na consulta</span><strong>'+safe(a.validadeNaConsulta||"Não confirmada")+'</strong></div><div><span>Fim da vigência</span><strong>'+fmtDate(a.dataVigenciaFim)+'</strong></div><div><span>Prazo restante</span><strong>'+safe(daysText)+'</strong></div><div><span>Quantidade registrada</span><strong>'+safe(a.quantidadeRegistrada??"Não informada")+'</strong></div><div><span>Data da consulta</span><strong>'+fmtDate(a.dataConsulta)+'</strong></div></div><div class="official-links">'+(ep?'<a class="official-link" href="'+ep.ata+'" target="_blank" rel="noopener">Registro oficial no PNCP ↗</a><button class="doc-load" type="button" data-docs="'+key+'">Carregar documentos oficiais</button>':'<span class="doc-status">Identificador PNCP em formato não reconhecido; link automático indisponível.</span>')+'</div><div class="doc-list" id="docs-'+key.replace(/[^a-zA-Z0-9]/g,"-")+'"></div><details class="details"><summary>Ver justificativa e detalhes</summary><p><b>Motivos:</b> '+safe(reasons.join(" · ")||"Sem justificativa registrada")+'</p><p><b>Controle PNCP:</b> '+safe(a.numeroControlePNCPAta||"Não informado")+'</p><p><b>Grupos identificados:</b> '+safe((a.grupoOriginal||[]).join(", ")||"Não informado")+'</p></details></article>';
 }).join(""):'<div class="empty">Nenhuma ata corresponde aos filtros selecionados.</div>';
 }
-$("jsonFile").addEventListener("change",async e=>{
-const f=e.target.files&&e.target.files[0];if(!f)return;
-const status=$("loadStatus");status.textContent="Lendo "+f.name+"…";
+async function carregarArquivo(f){
+if(!f)return;
+const status=$("loadStatus");status.textContent="Arquivo selecionado: "+f.name+". Lendo conteúdo…";
 try{
 const raw=await f.text();
 const doc=JSON.parse(raw);
@@ -120,7 +120,9 @@ $("cards").innerHTML='<div class="empty">'+safe(err.message||"Falha ao processar
 $("resultCount").textContent="Falha ao carregar o JSON";
 status.textContent="Erro: "+(err.message||String(err));
 }
-});
+}
+$("jsonFile").addEventListener("change",e=>carregarArquivo(e.target.files&&e.target.files[0]));
+$("jsonFile").addEventListener("input",e=>{if(e.target.files&&e.target.files[0])carregarArquivo(e.target.files[0]);});
 $("cards").addEventListener("click",async e=>{
 const btn=e.target.closest(".doc-load");if(!btn)return;
 const id=btn.dataset.docs,ep=pncpEndpoints({numeroControlePNCPAta:id});if(!ep)return;

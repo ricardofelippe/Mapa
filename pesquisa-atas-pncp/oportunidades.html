@@ -73,7 +73,8 @@ if(v==="vencidas"&&!(d!==null&&d<0))return false;
 return true;
 });
 rows.sort((a,b)=>{
-const pa=best(a).prioridade,pb=best(b).prioridade;
+const pick=x=>groupsOf(x).filter(z=>(!g||z.grupo===g)&&(!p||z.prioridade===p)).slice().sort((u,v)=>(priorityRank[u.prioridade]??4)-(priorityRank[v.prioridade]??4))[0]||best(x);
+const pa=pick(a).prioridade,pb=pick(b).prioridade;
 const ra=priorityRank[pa]??4,rb=priorityRank[pb]??4;if(ra!==rb)return ra-rb;
 const da=days(a.dataVigenciaFim),db=days(b.dataVigenciaFim);
 return (da??999999)-(db??999999);

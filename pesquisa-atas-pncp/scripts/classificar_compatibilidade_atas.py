@@ -162,8 +162,9 @@ def avaliar(texto: str, regras: dict[str, list[re.Pattern[str]]]) -> dict[str, A
 
     # Serviços que apenas mencionam o bem não são tratados como aquisição.
     termos_servico = re.search(
-        r"\\b(?:manutencao|reparo|conserto|locacao|aluguel|transporte|"
-        r"lavagem|limpeza|instalacao|suporte tecnico)\\b", texto
+        r"\\b(?:contratacao|prestacao) de servicos? (?:continuados? )?"
+        r"(?:de )?(?:manutencao|reparo|conserto|locacao|aluguel|transporte|"
+        r"lavagem|limpeza|gerenciamento)\\b", texto
     )
     # Sinais de objetos de outras famílias indicam objeto misto.
     familias = {

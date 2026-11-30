@@ -84,6 +84,8 @@ REGRAS: dict[str, dict[str, list[str]]] = {
             r"registro de precos para aquisicao de (?:equipamentos? de informatica|computadores?|notebooks?)",
             r"aquisicao de impressoras?", r"aquisicao de scanners?",
             r"aquisicao de monitores? (?:de computador|para computador)",
+            r"(?:aquisicao|fornecimento) de equipamentos? de (?:rede|tic)",
+            r"aquisicao de (?:roteadores?|switches?|nobreaks?|access points?)",
             r"infraestrutura de ti",
         ],
         "parciais": [

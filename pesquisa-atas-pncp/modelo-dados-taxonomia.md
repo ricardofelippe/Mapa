@@ -56,6 +56,7 @@ Campos:
 - `id`: identificador do vínculo.
 - `numeroControlePNCPAta`: identificador original da ata.
 - `classificacaoId`: classificação atribuída.
+- `naturezaId`: natureza principal da contratação, opcional e vinculada ao catálogo `naturezasContratacao`; manter ausente quando não houver evidência suficiente.
 - `descricaoOriginal`: cópia de referência do texto original recebido, sem normalização.
 - `trechoEvidencia`: trecho que sustenta a classificação.
 - `origem`: `manual`, `regra` ou `ia_sugerida`.
@@ -81,12 +82,32 @@ Campos:
 
 Pendência não é classificação e não deve ser inserida como categoria artificial.
 
-### 3.5. Natureza e características
+### 3.5. Natureza da contratação
 
-São dimensões independentes, não famílias:
-- Natureza: aquisição/fornecimento, serviço, locação, obra, comodato/licenciamento ou outra natureza comprovada.
-- Características: atributos objetivos expressos na fonte, como material, capacidade, dimensão, modelo e combustível.
-- Finalidade/aplicação: contexto de uso, como escolar, administrativo ou laboratorial, quando expressamente informado.
+É uma dimensão independente da família e da classificação do objeto. Cada vínculo de classificação poderá receber um campo opcional `naturezaId`, apontando para uma entrada do catálogo `naturezasContratacao` em `configuracao/taxonomia.json`.
+
+Catálogo inicial proposto:
+- **N001 — Aquisição/fornecimento:** compra ou fornecimento de bens, inclusive fornecimento contínuo.
+- **N002 — Serviço:** atividade ou resultado prestado por terceiro, inclusive instalação, manutenção, limpeza técnica, apoio e serviços especializados.
+- **N003 — Obra:** intervenção de engenharia que se enquadre como obra; não confundir com serviço comum ou serviço de engenharia.
+- **N004 — Locação:** disponibilização onerosa e temporária de bem móvel ou imóvel.
+- **N005 — Licenciamento/direito de uso:** autorização de uso de software, plataforma, conteúdo ou outro direito, quando esse for o objeto principal.
+- **N006 — Comodato/cessão de uso:** disponibilização gratuita ou não onerosa de bem/direito, quando expressamente caracterizada.
+
+A natureza deve refletir a prestação principal efetivamente descrita. O campo pode ficar sem preenchimento quando a descrição for insuficiente, ambígua ou composta sem discriminação. Não criar uma natureza artificial “outra” para forçar enquadramento.
+
+Regras práticas:
+1. Manutenção de equipamento, mesmo com peças incluídas, é normalmente serviço quando a prestação principal é reparar/manter.
+2. Aquisição de equipamento com instalação acessória permanece aquisição/fornecimento; registrar instalação como componente associado somente se a fonte discriminar e o modelo permitir.
+3. Locação não transforma o tipo de bem locado: registrar a classificação do bem e N004.
+4. Obra exige caracterização de obra; a expressão “serviço de engenharia” isolada não basta.
+5. Licença de software não deve ser confundida com aquisição de equipamento ou serviço de desenvolvimento/suporte.
+6. Contratação mista só recebe mais de um vínculo/natureza quando os objetos e prestações estiverem identificados separadamente.
+
+### 3.6. Características e finalidade
+
+- **Características:** atributos objetivos expressos na fonte, como material, capacidade, dimensão, modelo e combustível.
+- **Finalidade/aplicação:** contexto de uso, como escolar, administrativo ou laboratorial, quando expressamente informado.
 
 Não inferir características ou finalidades ausentes.
 
@@ -106,6 +127,7 @@ A pasta `dados/` está no `.gitignore`. Portanto, os arquivos operacionais perma
 
 1. IDs são estáveis e nunca reutilizados, mesmo após inativação.
 2. Toda classificação ativa aponta para uma única família existente.
+2-A. Toda natureza informada em um vínculo deve apontar para um ID existente em `naturezasContratacao`; a natureza pode permanecer ausente quando não for identificável.
 3. Não duplicar uma combinação `numeroControlePNCPAta + classificacaoId`.
 4. Não substituir nem reescrever `objetoContratacao`.
 5. Texto normalizado serve para busca e comparação, nunca como evidência única.
@@ -128,3 +150,21 @@ A pasta `dados/` está no `.gitignore`. Portanto, os arquivos operacionais perma
 ## 7. O que ainda não foi executado
 
 Este documento define o modelo lógico. Não foi executada classificação em massa, não foram criados vínculos para atas e não foi alterada a base local. A próxima implementação deve criar os arquivos de configuração e os validadores, depois testar com uma pequena amostra antes de processar toda a base.
+
+
+## 8. Catálogo inicial de natureza da contratação — v0.1
+
+O catálogo de naturezas é transversal às famílias e classificações. Não substitui a classificação do objeto e não cria novas famílias.
+
+| ID | Natureza | Critério resumido |
+|---|---|---|
+| N001 | Aquisição/fornecimento | Compra ou fornecimento de bens, inclusive contínuo. |
+| N002 | Serviço | Prestação de atividade ou resultado, incluindo instalação, manutenção e apoio. |
+| N003 | Obra | Intervenção caracterizada como obra de engenharia. |
+| N004 | Locação | Disponibilização onerosa e temporária de bem móvel ou imóvel. |
+| N005 | Licenciamento/direito de uso | Autorização de uso de software, plataforma, conteúdo ou direito. |
+| N006 | Comodato/cessão de uso | Disponibilização gratuita ou não onerosa, quando expressamente caracterizada. |
+
+**Regras de aplicação:** a natureza principal acompanha a prestação predominante; fornecimento com instalação acessória continua como aquisição; manutenção com peças incluídas continua como serviço; locação mantém a classificação do bem locado; “serviço de engenharia” sem detalhamento não é automaticamente obra. Quando a evidência não permitir distinguir, deixar pendente.
+
+**Estado:** catálogo proposto, sem aplicação aos itens ou atas. A próxima fase poderá revisar as regras de identificação e só então regenerar sugestões.

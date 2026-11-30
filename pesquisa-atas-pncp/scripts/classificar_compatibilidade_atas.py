@@ -134,8 +134,8 @@ REGRAS: dict[str, dict[str, list[str]]] = {
         ],
         "exclusoes": [
             r"materiais? (?:medicos|hospitalares|odontologicos|laboratoriais)",
-            r"\\bmedicamentos?\\b", r"materiais? de limpeza", r"produtos? de limpeza",
-            r"materiais? de construcao", r"\\bcimento\\b", r"\\btintas?\\b",
+            r"\bmedicamentos?\b", r"materiais? de limpeza", r"produtos? de limpeza",
+            r"materiais? de construcao", r"\bcimento\b", r"\btintas?\b",
             r"brindes? personalizados?", r"fragmentadoras? de papel",
             r"servicos? de impressao", r"servicos? de processamento de dados",
             r"transporte de mudancas?",
@@ -167,19 +167,19 @@ def avaliar(
     # Detecta serviços acessórios ou autônomos; gerenciamento de frota é,
     # por si, o objeto de interesse do grupo correspondente.
     termos_servico = re.search(
-        r"\\b(?:contratacao|prestacao) de servicos? (?:continuados? )?"
+        r"\b(?:contratacao|prestacao) de servicos? (?:continuados? )?"
         r"(?:de )?(?:manutencao|reparo|conserto|locacao|aluguel|transporte|"
-        r"lavagem|limpeza|gerenciamento)\\b", texto
+        r"lavagem|limpeza|gerenciamento)\b", texto
     )
     servico_incompativel = bool(termos_servico) and grupo != "Gerenciamento de frotas"
 
     familias = {
-        "Combustíveis": r"\\b(?:combustivel|gasolina|etanol|diesel)\\b",
-        "Aquisição de veículos": r"\\b(?:veiculos?|automoveis?|caminhoes?|onibus|ambulancias?)\\b",
-        "Informática": r"\\b(?:computadores?|notebooks?|informatica|softwares?|impressoras?|servidores?|tecnologia da informacao)\\b",
-        "Mobiliário": r"\\b(?:mobiliario|moveis?|mesas?|cadeiras?|armarios?|poltronas?)\\b",
-        "Material de expediente": r"\\b(?:expediente|papelaria|canetas?|envelopes?|papel sulfite)\\b",
-        "Gerenciamento de frotas": r"\\b(?:gerenciamento de frotas?|gestao de frotas?|controle de frotas?)\\b",
+        "Combustíveis": r"\b(?:combustivel|gasolina|etanol|diesel)\b",
+        "Aquisição de veículos": r"\b(?:veiculos?|automoveis?|caminhoes?|onibus|ambulancias?)\b",
+        "Informática": r"\b(?:computadores?|notebooks?|informatica|softwares?|impressoras?|servidores?|tecnologia da informacao)\b",
+        "Mobiliário": r"\b(?:mobiliario|moveis?|mesas?|cadeiras?|armarios?|poltronas?)\b",
+        "Material de expediente": r"\b(?:expediente|papelaria|canetas?|envelopes?|papel sulfite)\b",
+        "Gerenciamento de frotas": r"\b(?:gerenciamento de frotas?|gestao de frotas?|controle de frotas?)\b",
     }
     outras_familias = [
         nome for nome, padrao in familias.items()

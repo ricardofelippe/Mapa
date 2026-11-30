@@ -1,6 +1,6 @@
 # Taxonomia preliminar de objetos — PNCP
 
-**Versão:** 0.4  
+**Versão:** 0.5  
 **Data:** 30/11/2026  
 **Estado:** esboço inicial para evolução incremental — não é classificação definitiva.
 
@@ -152,3 +152,41 @@ A revisão foi feita com base nas descrições recorrentes do esboço de 136.986
 6. Não criar novas classificações nesta rodada. Os casos de serviços serão tratados na dimensão de natureza e, se necessário, em classificações de serviço próprias numa etapa posterior.
 
 **Estado:** revisão conceitual concluída para as três classificações. IDs e dados originais preservados; nenhuma classificação foi validada ou aplicada às atas.
+
+
+## 11. Natureza da contratação — versão 0.1
+
+A natureza da contratação passa a ser um catálogo transversal, independente da família e da classificação do objeto. O objetivo é identificar como a Administração obtém o objeto, sem confundir o modo de contratação com aquilo que está sendo contratado.
+
+| ID | Natureza | Aplicação |
+|---|---|---|
+| N001 | Aquisição/fornecimento | Compra ou fornecimento de bens, inclusive contínuo. |
+| N002 | Serviço | Atividade ou resultado prestado, incluindo instalação, manutenção, limpeza técnica e apoio. |
+| N003 | Obra | Intervenção caracterizada como obra de engenharia. |
+| N004 | Locação | Disponibilização onerosa e temporária de bem móvel ou imóvel. |
+| N005 | Licenciamento/direito de uso | Direito de uso de software, plataforma, conteúdo ou outro ativo intangível. |
+| N006 | Comodato/cessão de uso | Disponibilização gratuita ou não onerosa, quando expressamente caracterizada. |
+
+### Regras de distinção
+
+- **Aquisição com instalação acessória:** permanece N001 quando a prestação principal é entregar o bem.
+- **Manutenção com peças incluídas:** permanece N002 quando a prestação principal é reparar ou manter.
+- **Locação:** recebe N004 e também a classificação do bem locado, se identificável.
+- **Obra x serviço de engenharia:** N003 exige caracterização de obra; a expressão genérica “serviço de engenharia” não basta.
+- **Licenciamento x serviço digital:** licença/direito de uso é N005; desenvolvimento, suporte ou operação prestados são N002 quando constituírem a prestação principal.
+- **Comodato/cessão:** usar N006 somente quando a condição não onerosa estiver expressa ou comprovada.
+- **Contratação mista:** separar vínculos somente quando as prestações/objetos estiverem discriminados; não multiplicar vínculos por inferência.
+- **Informação insuficiente:** deixar a natureza pendente/ausente, sem criar uma categoria genérica para forçar a classificação.
+
+### Exemplos do conjunto já analisado
+
+| Descrição | Natureza proposta | Tratamento do objeto |
+|---|---|---|
+| Manutenção de bombas e moto-bombas | N002 — Serviço | Classificar o equipamento/objeto associado apenas se identificável; não tratar como material hidráulico. |
+| Instalação/manutenção de câmara fria | N002 — Serviço | Equipamento de refrigeração é contexto/objeto associado, não aquisição presumida. |
+| Locação de bens móveis | N004 — Locação | Identificar o bem locado; se não houver tipo, manter objeto pendente. |
+| Serviço de engenharia | N002 provisório ou pendente | Não presumir N003 sem evidência de obra. |
+| Manutenção de equipamentos de cozinha industrial | N002 — Serviço | Não enquadrar em C000016 como aquisição de equipamento. |
+| Aquisição de aparelho de ar-condicionado | N001 — Aquisição/fornecimento | C000009, quando o equipamento estiver identificado. |
+
+**Decisão:** adotar N001–N006 como catálogo inicial proposto. A natureza é opcional no vínculo e não deve ser inferida quando a descrição não sustentar a escolha. Nenhum item ou ata foi reclassificado nesta etapa.

@@ -122,7 +122,6 @@ status.textContent="Erro: "+(err.message||String(err));
 }
 }
 $("jsonFile").addEventListener("change",e=>carregarArquivo(e.target.files&&e.target.files[0]));
-$("jsonFile").addEventListener("input",e=>{if(e.target.files&&e.target.files[0])carregarArquivo(e.target.files[0]);});
 $("cards").addEventListener("click",async e=>{
 const btn=e.target.closest(".doc-load");if(!btn)return;
 const id=btn.dataset.docs,ep=pncpEndpoints({numeroControlePNCPAta:id});if(!ep)return;

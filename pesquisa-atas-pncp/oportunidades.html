@@ -44,6 +44,19 @@
 (()=> {
 const $=id=>document.getElementById(id);
 let atas=[];
+window.addEventListener("error",e=>{const s=$("loadStatus");if(s)s.textContent="Erro de JavaScript na página: "+(e.message||"verifique o console do navegador");});
+window.addEventListener("unhandledrejection",e=>{const s=$("loadStatus");if(s)s.textContent="Erro ao processar: "+String(e.reason&&e.reason.message||e.reason||"falha inesperada");});
+$("jsonFile").addEventListener("change",async e=>{
+const f=e.target.files&&e.target.files[0];if(!f)return;
+const status=$("loadStatus");status.textContent="Arquivo selecionado: "+f.name+". Lendo…";
+try{
+const doc=JSON.parse(await f.text());
+const lista=Array.isArray(doc)?doc:(doc&&Array.isArray(doc.resultados)?doc.resultados:(doc&&Array.isArray(doc.atas)?doc.atas:null));
+if(!lista)throw new Error("Não foi encontrada a lista 'resultados' no JSON. Selecione atas_priorizadas.json.");
+if(lista.length&&(!lista[0]||typeof lista[0]!=="object"))throw new Error("A lista do JSON não contém registros válidos.");
+atas=lista;updateStats();render();status.textContent=f.name+" carregado: "+atas.length+" atas.";
+}catch(err){atas=[];updateStats();$("cards").innerHTML='<div class="empty">'+safe(err.message||String(err))+'</div>';$("resultCount").textContent="Falha ao carregar";status.textContent="Erro: "+(err.message||String(err));}
+});
 const grupos=["Gerenciamento de frotas","Combustíveis","Aquisição de veículos","Informática","Mobiliário","Material de expediente"];
 grupos.forEach(g=>{const o=document.createElement("option");o.value=g;o.textContent=g;$("grupo").append(o)});
 const fmtDate=v=>{if(!v)return "Não informada";const d=new Date(String(v).slice(0,10)+"T12:00:00");return isNaN(d)?"Não informada":d.toLocaleDateString("pt-BR")};
@@ -100,28 +113,6 @@ const ep=pncpEndpoints(a),key=safe(a.numeroControlePNCPAta||"");
 return '<article class="ata-card"><div class="ata-top"><span class="ata-id">'+safe(a.numeroAtaRegistroPreco||a.numeroControlePNCPAta||"Ata sem número")+'</span><span class="priority '+cls+'">'+safe(top.prioridade||"Revisar")+'</span></div><h3>'+safe(a.orgao||"Órgão não informado")+'</h3><p class="ata-object">'+safe(a.objeto||"Objeto não informado")+'</p><div class="tags">'+tags+'</div><div class="ata-meta"><div><span>Adesão</span><strong>'+safe(a.possibilidadeAdesao||"Não informado")+'</strong></div><div><span>Validade na consulta</span><strong>'+safe(a.validadeNaConsulta||"Não confirmada")+'</strong></div><div><span>Fim da vigência</span><strong>'+fmtDate(a.dataVigenciaFim)+'</strong></div><div><span>Prazo restante</span><strong>'+safe(daysText)+'</strong></div><div><span>Quantidade registrada</span><strong>'+safe(a.quantidadeRegistrada??"Não informada")+'</strong></div><div><span>Data da consulta</span><strong>'+fmtDate(a.dataConsulta)+'</strong></div></div><div class="official-links">'+(ep?'<a class="official-link" href="'+ep.ata+'" target="_blank" rel="noopener">Registro oficial no PNCP ↗</a><button class="doc-load" type="button" data-docs="'+key+'">Carregar documentos oficiais</button>':'<span class="doc-status">Identificador PNCP em formato não reconhecido; link automático indisponível.</span>')+'</div><div class="doc-list" id="docs-'+key.replace(/[^a-zA-Z0-9]/g,"-")+'"></div><details class="details"><summary>Ver justificativa e detalhes</summary><p><b>Motivos:</b> '+safe(reasons.join(" · ")||"Sem justificativa registrada")+'</p><p><b>Controle PNCP:</b> '+safe(a.numeroControlePNCPAta||"Não informado")+'</p><p><b>Grupos identificados:</b> '+safe((a.grupoOriginal||[]).join(", ")||"Não informado")+'</p></details></article>';
 }).join(""):'<div class="empty">Nenhuma ata corresponde aos filtros selecionados.</div>';
 }
-async function carregarArquivo(f){
-if(!f)return;
-const status=$("loadStatus");status.textContent="Arquivo selecionado: "+f.name+". Lendo conteúdo…";
-try{
-const raw=await f.text();
-const doc=JSON.parse(raw);
-const lista=Array.isArray(doc)?doc:(doc&&Array.isArray(doc.resultados)?doc.resultados:(doc&&Array.isArray(doc.atas)?doc.atas:null));
-if(!lista)throw new Error("JSON válido, mas não encontrei uma lista de atas. Selecione dados/atas_priorizadas.json, gerado por classificar_compatibilidade_atas.py.");
-if(lista.length&&(!lista[0]||typeof lista[0]!=="object"))throw new Error("A lista encontrada não contém registros de atas.");
-atas=lista;
-updateStats();
-render();
-status.textContent=f.name+" carregado: "+atas.length+" atas.";
-if(!atas.length)status.textContent+=" O arquivo não contém registros.";
-}catch(err){
-atas=[];updateStats();
-$("cards").innerHTML='<div class="empty">'+safe(err.message||"Falha ao processar o arquivo.")+'</div>';
-$("resultCount").textContent="Falha ao carregar o JSON";
-status.textContent="Erro: "+(err.message||String(err));
-}
-}
-$("jsonFile").addEventListener("change",e=>carregarArquivo(e.target.files&&e.target.files[0]));
 $("cards").addEventListener("click",async e=>{
 const btn=e.target.closest(".doc-load");if(!btn)return;
 const id=btn.dataset.docs,ep=pncpEndpoints({numeroControlePNCPAta:id});if(!ep)return;

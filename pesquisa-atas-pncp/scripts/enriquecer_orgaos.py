@@ -182,9 +182,15 @@ def validar_e_organizar(cnpj_consultado: str, unidades: list[dict[str, Any]]) ->
         identificacoes.add((cnpj_retorno, razao_social, esfera))
         cnpjs_retornados.add(cnpj_retorno)
 
+        # O pipeline de oportunidades considera exclusivamente órgãos federais.
+        # Para esferas não federais, o código da unidade não participa do filtro;
+        # portanto, uma unidade municipal/estadual sem código não invalida o CNPJ.
+        # Para órgãos federais, o código continua sendo obrigatório.
         codigo_unidade = unidade.get("codigoUnidade")
-        if not isinstance(codigo_unidade, str) or not codigo_unidade.strip():
-            raise ValueError("Unidade sem codigoUnidade válido.")
+        if esfera == "F" and (
+            not isinstance(codigo_unidade, str) or not codigo_unidade.strip()
+        ):
+            raise ValueError("Unidade federal sem codigoUnidade válido.")
 
     if len(identificacoes) != 1 or len(cnpjs_retornados) != 1:
         raise ValueError(

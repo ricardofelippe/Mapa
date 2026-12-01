@@ -1426,11 +1426,20 @@
 </ul>
 <p><strong>Ponto exato de retomada:</strong> atualizar a cópia local da branch <code>main</code> com Pull; abrir o painel publicado, selecionar primeiro a ata de teste fornecida pelo usuário (controle PNCP <code>10877412000168-1-000220/2025-000002</code>), gerar o e-mail e verificar o link do documento. Se não houver documento do tipo ata, inspecionar os campos retornados pelo endpoint <code>/arquivos</code> antes de ajustar o critério de seleção.</p>
 <p><strong>Estado vigente:</strong> mudança de código gravada no GitHub; validação funcional do endereço real do PDF ainda pendente. Não declarar a funcionalidade concluída até confirmar que o link abre o PDF correto.</p></section>
+<section class="pdc-section" id="email-lista-documentos-v567"><h2>67. Incluir no e-mail o link da lista oficial de documentos — versão 5.67</h2>
+<p><strong>Registro:</strong> 01/12/2026. O usuário esclareceu, com exemplo visual, que ao selecionar uma ata para o e-mail deseja incluir também o link correspondente ao botão “Documentos carregados” do cartão: o endereço oficial de consulta/carregamento da lista de documentos vinculados à ata no PNCP.</p>
+<ul>
+<li>O e-mail passa a incluir “Documentos oficiais da ata (lista do PNCP)” com o endpoint <code>/api/pncp/v1/orgaos/{cnpj}/compras/{ano}/{sequencialCompra}/atas/{sequencialAta}/arquivos</code>.</li>
+<li>Quando a consulta retorna PDFs, os links diretos de download identificados também são incluídos, além do link da lista oficial.</li>
+<li>Se a consulta falhar, o link da lista oficial permanece no e-mail para consulta manual. Não se substitui esse link pelo endpoint de detalhe JSON da ata.</li>
+<li>Alteração gravada em <code>pesquisa-atas-pncp/oportunidades.html</code>, commit <code>8557a0a043a0562fa929eb5627cc020b0020872f</code>.</li>
+</ul>
+<p><strong>Validação pendente:</strong> atualizar a cópia local com Pull, recarregar o painel publicado com <code>Ctrl + F5</code>, selecionar a ata e gerar o e-mail. Confirmar que o texto contém o link “Documentos oficiais da ata (lista do PNCP)” e, quando disponíveis, os links individuais dos PDFs.</p>
+<p><strong>Ponto exato de retomada:</strong> testar o e-mail com a ata de mobiliário exibida pelo usuário (número da ata <code>00043</code>) e confirmar que o endereço da lista abre os documentos oficiais corretos.</p></section>
 <section class="pdc-section" id="historico"><h2>16. Histórico de versões</h2><table class="history"><thead><tr><th>VERSÃO</th><th>DATA</th><th>ALTERAÇÃO</th><th>ESTADO</th></tr></thead><tbody>
-<tr><td>5.66</td><td>01/12/2026</td><td>Registra pipeline e publicação confirmados; altera links do e-mail para consultar URLs dos documentos PDF das atas, com validação funcional pendente.</td><td>Vigente</td></tr>
+<tr><td>5.67</td><td>01/12/2026</td><td>Inclui no e-mail o link da lista oficial de documentos da ata no PNCP, além dos links diretos de PDFs identificados.</td><td>Vigente</td></tr>
+<tr><td>5.66</td><td>01/12/2026</td><td>Registra pipeline e publicação confirmados; altera links do e-mail para consultar URLs dos documentos PDF das atas, com validação funcional pendente.</td><td>Histórico</td></tr>
 <tr><td>5.65</td><td>01/12/2026</td><td>Registra 20 testes locais aprovados e conferência quantitativa do checkpoint/base bruta: 51.686 registros e IDs únicos.</td><td>Histórico</td></tr>
 <tr><td>5.64</td><td>01/12/2026</td><td>Implementa subdivisão adaptativa de intervalos instáveis na coleta PNCP e testes de regressão.</td><td>Histórico</td></tr>
 <tr><td>5.63</td><td>01/12/2026</td><td>Registra 19 testes locais aprovados e checkpoint encontrado; inspeção da base local pendente.</td><td>Histórico</td></tr>
-<tr><td>5.62</td><td>01/12/2026</td><td>Adota arquitetura B: coleta/processamento local; cria publicador validado; painel carrega JSON final; remove workflow de processamento remoto.</td><td>Histórico</td></tr><p>Manter no máximo cinco registros no histórico resumido. O limite não se aplica ao conteúdo vigente nem às decisões detalhadas.</p></section>
-<div class="pdc-footer"><span>PESQUISA DE ATAS · PNCP</span><span>PDC v5.66 · 01/12/2026 · Documento vivo</span></div></main>
-<footer><div class="footer-brand"><span class="brand-mark">PN</span><strong>Pesquisa de Atas · PNCP</strong></div><p><a href="index.html">Voltar à página inicial</a></p><small>Documento de continuidade. Verifique sempre a versão vigente no repositório.</small></footer></body></html>
+>

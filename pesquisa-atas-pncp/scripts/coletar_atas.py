@@ -207,32 +207,65 @@ def _coletar_intervalo_uma_tentativa(
 def coletar_intervalo(
     data_inicial: str, data_final: str
 ) -> tuple[list[dict[str, Any]], dict[str, Any]]:
-    """Reinicia a consulta inteira se o conjunto paginado mudar durante a leitura.
+    """Coleta sem misturar páginas e reduz intervalos instáveis automaticamente.
 
-    Não combina páginas obtidas de fotografias diferentes da API. Se as três
-    tentativas observarem mudanças, falha sem tocar nos arquivos persistidos.
+    Primeiro tenta o intervalo completo. Se a API alterar os metadados em todas
+    as tentativas, divide o período em duas partes contíguas e repete o processo.
+    Um intervalo de um único dia que continue instável falha de forma segura.
     """
-    for tentativa in range(1, TENTATIVAS_COLETA_PAGINADA + 1):
-        try:
-            registros, auditoria = _coletar_intervalo_uma_tentativa(
-                data_inicial, data_final
-            )
-            auditoria["tentativasColetaPaginada"] = tentativa
-            return registros, auditoria
-        except MetadadosPaginacaoAlterados as exc:
-            if tentativa >= TENTATIVAS_COLETA_PAGINADA:
-                raise ValueError(
-                    f"{exc} A consulta mudou em {tentativa} tentativas; "
-                    "nenhum arquivo anterior será substituído."
-                ) from exc
-            espera = INTERVALO_REINICIO_COLETA_SEGUNDOS * tentativa
-            print(
-                f"{exc} Nova leitura integral em {espera}s "
-                f"(tentativa {tentativa + 1}/{TENTATIVAS_COLETA_PAGINADA}).",
-                flush=True,
-            )
-            time.sleep(espera)
-    raise AssertionError("Fluxo de tentativas da coleta terminou inesperadamente.")
+    def executar(inicio: str, fim: str) -> tuple[list[dict[str, Any]], dict[str, Any]]:
+        for tentativa in range(1, TENTATIVAS_COLETA_PAGINADA + 1):
+            try:
+                registros, auditoria = _coletar_intervalo_uma_tentativa(inicio, fim)
+                auditoria["tentativasColetaPaginada"] = tentativa
+                auditoria["intervalosConsultados"] = 1
+                auditoria["intervalosSubdivididos"] = 0
+                return registros, auditoria
+            except MetadadosPaginacaoAlterados as exc:
+                if tentativa < TENTATIVAS_COLETA_PAGINADA:
+                    espera = INTERVALO_REINICIO_COLETA_SEGUNDOS * tentativa
+                    print(
+                        f"{exc} Nova leitura integral em {espera}s "
+                        f"(tentativa {tentativa + 1}/{TENTATIVAS_COLETA_PAGINADA}).",
+                        flush=True,
+                    )
+                    time.sleep(espera)
+                    continue
+
+                primeiro = data_iso(inicio)
+                ultimo = data_iso(fim)
+                if primeiro >= ultimo:
+                    raise ValueError(
+                        f"{exc} A paginação permaneceu instável no dia {inicio}; "
+                        "nenhum arquivo anterior será substituído."
+                    ) from exc
+
+                meio = primeiro + (ultimo - primeiro) // 2
+                limite_esquerdo = meio.strftime("%Y%m%d")
+                inicio_direito = (meio + timedelta(days=1)).strftime("%Y%m%d")
+                print(
+                    f"Metadados instáveis em {inicio}–{fim}. "
+                    f"Subdividindo em {inicio}–{limite_esquerdo} e "
+                    f"{inicio_direito}–{fim}.",
+                    flush=True,
+                )
+                regs_a, aud_a = executar(inicio, limite_esquerdo)
+                regs_b, aud_b = executar(inicio_direito, fim)
+                combinada = dict(aud_a)
+                for chave in (
+                    "totalRegistrosInformado", "totalPaginasInformado",
+                    "paginasRecebidas", "idsRecebidos", "idsUnicosRecebidos",
+                    "duplicidadesNaResposta", "tentativasColetaPaginada",
+                    "intervalosConsultados", "intervalosSubdivididos",
+                ):
+                    combinada[chave] = aud_a.get(chave, 0) + aud_b.get(chave, 0)
+                combinada["intervalosSubdivididos"] += 1
+                combinada["estrategia"] = "subdivisao_adaptativa"
+                return regs_a + regs_b, combinada
+
+        raise AssertionError("Fluxo de tentativas da coleta terminou inesperadamente.")
+
+    return executar(data_inicial, data_final)
 
 
 def chave_atualizacao(registro: dict[str, Any]) -> tuple[str, str]:

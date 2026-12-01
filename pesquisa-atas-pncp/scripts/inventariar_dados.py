@@ -31,7 +31,6 @@ ARQUIVOS_PIPELINE = (
     "diagnostico_vigencia_saldo_amostra.csv",
     "atas_priorizadas.json",
     "atas_priorizadas.csv",
-    "relatorio_ultima_execucao.json",
 )
 
 
@@ -76,7 +75,8 @@ def main() -> int:
 
     encontrados = {p.name for p in arquivos}
     total_bytes = 0
-    erros_json = 0
+    erros_json: list[tuple[str, str]] = []
+    tamanhos: list[tuple[int, str]] = []
 
     print(f"Arquivos encontrados: {len(arquivos)}")
     print("-" * 100)
@@ -84,6 +84,7 @@ def main() -> int:
         bruto = caminho.read_bytes()
         tamanho = len(bruto)
         total_bytes += tamanho
+        tamanhos.append((tamanho, caminho.name))
         sha = hashlib.sha256(bruto).hexdigest()
         tipo = caminho.suffix.lower()
         situacao = "não se aplica"
@@ -95,8 +96,11 @@ def main() -> int:
                 contagens = contar_registros(documento)
                 situacao = "JSON válido"
             except (UnicodeDecodeError, json.JSONDecodeError) as erro:
-                situacao = f"JSON INVÁLIDO ({type(erro).__name__})"
-                erros_json += 1
+                detalhe = f"{type(erro).__name__}"
+                if isinstance(erro, json.JSONDecodeError):
+                    detalhe += f" na linha {erro.lineno}, coluna {erro.colno}"
+                situacao = f"JSON INVÁLIDO ({detalhe})"
+                erros_json.append((caminho.name, detalhe))
 
         print(f"ARQUIVO: {caminho.name}")
         print(f"TAMANHO: {tamanho_legivel(tamanho)} ({tamanho:,} bytes)")
@@ -109,8 +113,15 @@ def main() -> int:
 
     ausentes = [nome for nome in ARQUIVOS_PIPELINE if nome not in encontrados]
     print(f"TOTAL: {tamanho_legivel(total_bytes)} ({total_bytes:,} bytes)")
-    print(f"JSONs inválidos: {erros_json}")
-    print("Arquivos esperados pelo pipeline que não foram encontrados:")
+    print(f"JSONs inválidos: {len(erros_json)}")
+    if erros_json:
+        print("Identificação dos JSONs inválidos (sem exibir conteúdo):")
+        for nome, detalhe in erros_json:
+            print(f"  - {nome}: {detalhe}")
+    print("\\n10 maiores arquivos:")
+    for tamanho, nome in sorted(tamanhos, reverse=True)[:10]:
+        print(f"  - {nome}: {tamanho_legivel(tamanho)} ({tamanho:,} bytes)")
+    print("\\nArquivos-base esperados pelo pipeline que não foram encontrados:")
     if ausentes:
         for nome in ausentes:
             print(f"  - {nome}")
@@ -118,6 +129,7 @@ def main() -> int:
         print("  Nenhum.")
 
     print()
+    print("Nota: relatorio_ultima_execucao.json é produzido pelo coordenador; sua ausência antes da execução é normal.")
     print("O relatório contém apenas metadados técnicos; não contém o conteúdo das atas.")
     return 2 if erros_json else 0
 

@@ -23,6 +23,52 @@
 <main class="app-shell">
 <div class="app-head"><div><div class="eyebrow">PAINEL DE TRIAGEM · VERSÃO INICIAL</div><h1>Oportunidades de adesão</h1><p>Atas organizadas por compatibilidade temática, possibilidade de adesão e prazo de vigência. A prioridade é uma triagem para orientar a análise, não uma probabilidade de sucesso.</p></div></div>
 <section class="load-panel"><div><strong>Resultado publicado</strong><small>O painel carrega automaticamente o último arquivo validado enviado ao GitHub.</small><div class="privacy">A coleta e a classificação são executadas localmente. O GitHub recebe somente o resultado final.</div><div id="loadStatus" class="doc-status" role="status">Carregando resultado publicado…</div><div id="publishedAt" class="published-at" aria-live="polite">Última atualização dos dados: aguardando leitura do arquivo…</div></div></section>
+
+<section class="load-panel" style="display:block;margin:18px 0 22px" aria-labelledby="procedimentoAtualizacao">
+  <div>
+    <strong id="procedimentoAtualizacao">Procedimento para atualizar as oportunidades</strong>
+    <small>Rotina operacional: a coleta e o processamento acontecem no seu computador. O GitHub recebe somente o arquivo final publicado.</small>
+    <div class="privacy">Siga a ordem abaixo. Não execute o segundo comando se o primeiro apresentar erro.</div>
+  </div>
+  <ol style="margin:16px 0 0;padding-left:22px;display:grid;gap:15px;color:var(--ink);font-size:12px;line-height:1.6">
+    <li>
+      <strong>Atualizar o código do projeto</strong><br>
+      Abra o GitHub Desktop. Selecione o repositório <b>Mapa</b> e a branch <b>main</b>. Clique em <b>Fetch origin</b>. Se aparecer atualização remota, clique em <b>Pull origin</b> e aguarde concluir.
+    </li>
+    <li>
+      <strong>Abrir o PowerShell na pasta correta</strong><br>
+      O PowerShell deve estar dentro da pasta <b>pesquisa-atas-pncp</b>, que contém as pastas <code>scripts</code>, <code>dados</code> e o arquivo <code>oportunidades.html</code>.
+      <div style="margin-top:7px;padding:10px 12px;background:#f3f6f6;border-radius:6px;font:11px 'DM Mono';overflow-wrap:anywhere">I:\Meu Drive\GitHub\Mapa\pesquisa-atas-pncp</div>
+      <small>Para abrir nessa pasta: no Explorador de Arquivos, entre nela, clique na barra de endereço, digite <code>powershell</code> e pressione Enter. Se o projeto estiver em outro local no seu computador, abra o PowerShell na pasta equivalente do seu projeto.</small>
+    </li>
+    <li>
+      <strong>Executar a atualização e o processamento</strong><br>
+      Copie e execute este comando no PowerShell:
+      <pre style="white-space:pre-wrap;overflow-wrap:anywhere;background:#eef1f2;border-radius:8px;padding:13px;margin:8px 0;font:12px 'DM Mono'">python scripts/executar_pipeline.py</pre>
+      <small>O pipeline usa o checkpoint local para fazer a coleta incremental, processa os dados e valida o resultado. Aguarde até aparecer <b>PIPELINE CONCLUÍDO E VALIDADO</b> e <code>"status": "sucesso"</code>.</small>
+    </li>
+    <li>
+      <strong>Conferir o resultado antes de publicar</strong><br>
+      Se o comando anterior terminar com erro, pare aqui: não prepare nem envie uma publicação. Verifique a mensagem e corrija o problema antes de continuar.
+    </li>
+    <li>
+      <strong>Preparar o arquivo final para publicação</strong><br>
+      Somente após o pipeline terminar com sucesso, execute:
+      <pre style="white-space:pre-wrap;overflow-wrap:anywhere;background:#eef1f2;border-radius:8px;padding:13px;margin:8px 0;font:12px 'DM Mono'">python scripts/publicar_resultado.py</pre>
+      <small>O publicador valida o resultado e prepara <code>publicacao/atas_priorizadas.json</code>. Ele não envia o arquivo automaticamente ao GitHub.</small>
+    </li>
+    <li>
+      <strong>Revisar e enviar pelo GitHub Desktop</strong><br>
+      Abra o GitHub Desktop. Em <b>Changes</b>, confira se a única alteração de dados é <code>pesquisa-atas-pncp/publicacao/atas_priorizadas.json</code>. Não inclua arquivos da pasta <code>dados</code> nem outros arquivos locais. Se estiver correto, escreva uma mensagem como <i>Atualiza oportunidades priorizadas do PNCP</i>, clique em <b>Commit to main</b> e depois em <b>Push origin</b>.
+    </li>
+    <li>
+      <strong>Conferir o painel publicado</strong><br>
+      Abra a página <a href="oportunidades.html">Oportunidades</a> no GitHub Pages e pressione <b>Ctrl + F5</b>. Confira a quantidade de atas e a data/hora da última atualização exibida no quadro “Resultado publicado”.
+    </li>
+  </ol>
+  <div class="notice" style="margin:16px 0 0"><b>Regra de segurança:</b> não apague nem substitua manualmente os arquivos da pasta <code>dados</code>. Se houver falha em qualquer etapa, interrompa o procedimento e preserve os arquivos existentes. A publicação só deve ocorrer depois da validação local.</div>
+</section>
+
 <div class="notice">A validade e os dias restantes são conferidos com base na data de consulta gravada no arquivo. Antes de iniciar qualquer procedimento, confirme novamente a situação e as condições diretamente no PNCP e no órgão gerenciador. Quantidade registrada só será exibida quando houver informação expressa.</div>
 <section class="stats" aria-live="polite">
 <div class="stat"><span>Atas carregadas</span><strong id="sTotal">—</strong><small>Registros únicos</small></div>

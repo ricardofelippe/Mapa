@@ -138,30 +138,66 @@ return '<article class="ata-card"><div class="ata-select-row"><label><input type
 function atualizarContadorSelecao(){
 $("selectionCount").textContent=idsSelecionados.size+" ata(s) selecionada(s) para o e-mail";
 }
-function montarEmail(){
+async function montarEmail(){
 const selecionadas=atas.filter(a=>idsSelecionados.has(String(a.numeroControlePNCPAta||"")));
 if(!selecionadas.length){$("mailStatus").textContent="Selecione ao menos uma ata antes de gerar o e-mail.";return;}
-const blocos=selecionadas.map((a,i)=>{
+const botao=$("generateEmail");
+botao.disabled=true;
+botao.textContent="Localizando PDFs…";
+$("mailStatus").textContent="Consultando os documentos oficiais de "+selecionadas.length+" ata(s) no PNCP…";
+try{
+const blocos=await Promise.all(selecionadas.map(async(a,i)=>{
 const ep=pncpEndpoints(a);
 const inicio=fmtDate(a.dataVigenciaInicio);
 const fim=fmtDate(a.dataVigenciaFim);
-const link=ep?ep.ata:"Link oficial não disponível automaticamente";
 const id=a.numeroAtaRegistroPreco||a.numeroControlePNCPAta||"Não informado";
+let links="PDF da ata: não localizado na lista de documentos do PNCP.";
+if(ep){
+try{
+const response=await fetch(ep.arquivos,{headers:{Accept:"application/json"}});
+if(!response.ok)throw new Error("HTTP "+response.status);
+const payload=await response.json();
+const docs=Array.isArray(payload)?payload:(payload&&Array.isArray(payload.documentos)?payload.documentos:(payload&&Array.isArray(payload.data)?payload.data:[]));
+const validos=docs.map(d=>{
+const url=String(d&&d.url||"");
+let parsed=null;try{parsed=new URL(url);}catch{}
+if(!parsed||!(parsed.protocol==="https:"||parsed.protocol==="http:"))return null;
+const titulo=String(d.titulo||d.tipoDocumentoNome||"Documento oficial");
+const tipo=String(d.tipoDocumentoNome||"");
+const pdf=/\.pdf(?:$|[?#])/i.test(parsed.pathname+parsed.search)||/pdf/i.test(titulo+" "+tipo);
+if(!pdf)return null;
+return {url,titulo,tipo,ata:/\bata\b/i.test(titulo+" "+tipo),sequencial:d.sequencialDocumento};
+}).filter(Boolean);
+const especificos=validos.filter(d=>d.ata);
+const escolhidos=especificos.length?especificos:validos;
+if(escolhidos.length){
+links=escolhidos.map(d=>(d.ata?"PDF da ata":"Documento PDF — confirmar se corresponde à ata")+": "+d.titulo+"\n"+d.url).join("\n");
+}
+}catch(err){
+links="Não foi possível consultar os documentos no PNCP ("+String(err.message||err)+"). Consulte a ata diretamente no portal.";
+}
+}
 return (i+1)+". "+id+" — "+(a.orgao||"Órgão não informado")+"\n"+
 "Objeto: "+(a.objeto||"Não informado")+"\n"+
 "Vigência: "+inicio+" a "+fim+"\n"+
 "Validade na consulta: "+(a.validadeNaConsulta||"Não confirmada")+"\n"+
 "Possibilidade de adesão: "+(a.possibilidadeAdesao||"Não informada")+"\n"+
-"Consulta oficial: "+link;
-});
+links;
+}));
 const texto="Prezados,\n\nEncaminho, para conhecimento e avaliação, oportunidades identificadas no levantamento de Atas de Registro de Preços disponíveis para eventual adesão.\n\n"+
 blocos.join("\n\n")+
 "\n\nAs informações têm caráter preliminar. Antes de qualquer encaminhamento, devem ser confirmadas a situação atual da ata, a compatibilidade do objeto, os quantitativos disponíveis, as condições de fornecimento e os demais requisitos legais e administrativos aplicáveis à eventual adesão. A indicação de possibilidade de adesão no PNCP não representa autorização automática.\n\nAtenciosamente,";
 $("mailBody").value=texto;
 $("mailSubject").value="Oportunidades identificadas – "+selecionadas.length+" ata(s) de Registro de Preços";
 $("mailPanel").hidden=false;
-$("mailStatus").textContent=selecionadas.length+" ata(s) incluída(s). Revise o texto antes de copiar.";
+$("mailStatus").textContent=selecionadas.length+" ata(s) incluída(s). Os links usam a URL de download dos documentos retornada pelo PNCP. Revise os documentos e o texto antes de copiar.";
 $("mailPanel").scrollIntoView({behavior:"smooth",block:"start"});
+}catch(err){
+$("mailStatus").textContent="Não foi possível concluir a consulta dos PDFs: "+String(err.message||err);
+}finally{
+botao.disabled=false;
+botao.textContent="Gerar e-mail";
+}
 }
 $("cards").addEventListener("change",e=>{
 const input=e.target.closest("[data-select-ata]");if(!input)return;

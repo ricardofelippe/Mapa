@@ -143,7 +143,7 @@ const selecionadas=atas.filter(a=>idsSelecionados.has(String(a.numeroControlePNC
 if(!selecionadas.length){$("mailStatus").textContent="Selecione ao menos uma ata antes de gerar o e-mail.";return;}
 const botao=$("generateEmail");
 botao.disabled=true;
-botao.textContent="Localizando PDFs…";
+botao.textContent="Localizando documentos…";
 $("mailStatus").textContent="Consultando os documentos oficiais de "+selecionadas.length+" ata(s) no PNCP…";
 try{
 const blocos=await Promise.all(selecionadas.map(async(a,i)=>{
@@ -151,33 +151,30 @@ const ep=pncpEndpoints(a);
 const inicio=fmtDate(a.dataVigenciaInicio);
 const fim=fmtDate(a.dataVigenciaFim);
 const id=a.numeroAtaRegistroPreco||a.numeroControlePNCPAta||"Não informado";
-let links=ep?"Documentos oficiais da ata (lista do PNCP): "+ep.arquivos+"\\nPDF da ata: não localizado na lista de documentos do PNCP.":"Documentos oficiais: identificador PNCP indisponível.";
+let linhasDocumento="Documento oficial: não localizado automaticamente.";
 if(ep){
 try{
 const response=await fetch(ep.arquivos,{headers:{Accept:"application/json"}});
 if(!response.ok)throw new Error("HTTP "+response.status);
 const payload=await response.json();
 const docs=Array.isArray(payload)?payload:(payload&&Array.isArray(payload.documentos)?payload.documentos:(payload&&Array.isArray(payload.data)?payload.data:[]));
-const validos=docs.map(d=>{
-const url=String(d&&d.url||"");
+const documentos=docs.map(d=>{
+const url=String(d&&d.url||"").trim();
 let parsed=null;try{parsed=new URL(url);}catch{}
 if(!parsed||!(parsed.protocol==="https:"||parsed.protocol==="http:"))return null;
 const titulo=String(d.titulo||d.tipoDocumentoNome||"Documento oficial");
 const tipo=String(d.tipoDocumentoNome||"");
 const ehAta=Number(d.tipoDocumentoId)===11||/ata de registro de precos/i.test(titulo+" "+tipo);
-const pdf=/\\.pdf(?:$|[?#])/i.test(parsed.pathname+parsed.search)||/pdf/i.test(titulo+" "+tipo);
-if(!pdf&&!ehAta)return null;
-return {url,titulo,tipo,ata:ehAta||/\\bata\\b/i.test(titulo+" "+tipo),sequencial:d.sequencialDocumento};
+return {url,titulo,ata:ehAta};
 }).filter(Boolean);
-const especificos=validos.filter(d=>d.ata);
-const escolhidos=especificos.length?especificos:validos;
-if(escolhidos.length){
-links="Documentos oficiais da ata (lista do PNCP): "+ep.arquivos+"\\n"+
-escolhidos.map(d=>(d.ata?"PDF da ata":"Documento PDF — confirmar se corresponde à ata")+": "+d.titulo+"\\n"+d.url).join("\\n");
+const ataDoc=documentos.find(d=>d.ata);
+if(ataDoc){
+linhasDocumento="PDF da ata: "+ataDoc.titulo+"\n"+ataDoc.url;
+}else if(documentos.length){
+linhasDocumento="Documentos oficiais disponíveis no PNCP:\n"+documentos.map(d=>d.titulo+"\n"+d.url).join("\n");
 }
 }catch(err){
-links="Documentos oficiais da ata (lista do PNCP): "+ep.arquivos+"\\n"+
-"Não foi possível carregar automaticamente os PDFs nesta geração ("+String(err.message||err)+"). Abra a lista oficial para consultar os documentos.";
+linhasDocumento="Não foi possível consultar os documentos automaticamente. Consulte a ata diretamente no PNCP.";
 }
 }
 return (i+1)+". "+id+" — "+(a.orgao||"Órgão não informado")+"\n"+
@@ -185,7 +182,7 @@ return (i+1)+". "+id+" — "+(a.orgao||"Órgão não informado")+"\n"+
 "Vigência: "+inicio+" a "+fim+"\n"+
 "Validade na consulta: "+(a.validadeNaConsulta||"Não confirmada")+"\n"+
 "Possibilidade de adesão: "+(a.possibilidadeAdesao||"Não informada")+"\n"+
-links;
+linhasDocumento;
 }));
 const texto="Prezados,\n\nEncaminho, para conhecimento e avaliação, oportunidades identificadas no levantamento de Atas de Registro de Preços disponíveis para eventual adesão.\n\n"+
 blocos.join("\n\n")+
@@ -193,10 +190,10 @@ blocos.join("\n\n")+
 $("mailBody").value=texto;
 $("mailSubject").value="Oportunidades identificadas – "+selecionadas.length+" ata(s) de Registro de Preços";
 $("mailPanel").hidden=false;
-$("mailStatus").textContent=selecionadas.length+" ata(s) incluída(s). Os links usam a URL de download dos documentos retornada pelo PNCP. Revise os documentos e o texto antes de copiar.";
+$("mailStatus").textContent=selecionadas.length+" ata(s) incluída(s). O e-mail apresenta o link direto do documento oficial, sem exibir a URL técnica da lista JSON.";
 $("mailPanel").scrollIntoView({behavior:"smooth",block:"start"});
 }catch(err){
-$("mailStatus").textContent="Não foi possível concluir a consulta dos PDFs: "+String(err.message||err);
+$("mailStatus").textContent="Não foi possível concluir a consulta dos documentos: "+String(err.message||err);
 }finally{
 botao.disabled=false;
 botao.textContent="Gerar e-mail";

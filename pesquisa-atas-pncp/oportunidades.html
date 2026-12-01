@@ -151,7 +151,7 @@ const ep=pncpEndpoints(a);
 const inicio=fmtDate(a.dataVigenciaInicio);
 const fim=fmtDate(a.dataVigenciaFim);
 const id=a.numeroAtaRegistroPreco||a.numeroControlePNCPAta||"Não informado";
-let links="PDF da ata: não localizado na lista de documentos do PNCP.";
+let links=ep?"Documentos oficiais da ata (lista do PNCP): "+ep.arquivos+"\\nPDF da ata: não localizado na lista de documentos do PNCP.":"Documentos oficiais: identificador PNCP indisponível.";
 if(ep){
 try{
 const response=await fetch(ep.arquivos,{headers:{Accept:"application/json"}});
@@ -164,17 +164,19 @@ let parsed=null;try{parsed=new URL(url);}catch{}
 if(!parsed||!(parsed.protocol==="https:"||parsed.protocol==="http:"))return null;
 const titulo=String(d.titulo||d.tipoDocumentoNome||"Documento oficial");
 const tipo=String(d.tipoDocumentoNome||"");
-const pdf=/\.pdf(?:$|[?#])/i.test(parsed.pathname+parsed.search)||/pdf/i.test(titulo+" "+tipo);
+const pdf=/\\.pdf(?:$|[?#])/i.test(parsed.pathname+parsed.search)||/pdf/i.test(titulo+" "+tipo);
 if(!pdf)return null;
-return {url,titulo,tipo,ata:/\bata\b/i.test(titulo+" "+tipo),sequencial:d.sequencialDocumento};
+return {url,titulo,tipo,ata:/\\bata\\b/i.test(titulo+" "+tipo),sequencial:d.sequencialDocumento};
 }).filter(Boolean);
 const especificos=validos.filter(d=>d.ata);
 const escolhidos=especificos.length?especificos:validos;
 if(escolhidos.length){
-links=escolhidos.map(d=>(d.ata?"PDF da ata":"Documento PDF — confirmar se corresponde à ata")+": "+d.titulo+"\n"+d.url).join("\n");
+links="Documentos oficiais da ata (lista do PNCP): "+ep.arquivos+"\\n"+
+escolhidos.map(d=>(d.ata?"PDF da ata":"Documento PDF — confirmar se corresponde à ata")+": "+d.titulo+"\\n"+d.url).join("\\n");
 }
 }catch(err){
-links="Não foi possível consultar os documentos no PNCP ("+String(err.message||err)+"). Consulte a ata diretamente no portal.";
+links="Documentos oficiais da ata (lista do PNCP): "+ep.arquivos+"\\n"+
+"Não foi possível carregar automaticamente os PDFs nesta geração ("+String(err.message||err)+"). Abra a lista oficial para consultar os documentos.";
 }
 }
 return (i+1)+". "+id+" — "+(a.orgao||"Órgão não informado")+"\n"+

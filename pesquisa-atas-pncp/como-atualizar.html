@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Instruções operacionais para atualizar e publicar as oportunidades de adesão do PNCP.">
+<title>Como atualizar | Pesquisa de Atas PNCP</title>
+<link rel="stylesheet" href="assets/style.css">
+<style>
+.guide-shell{max-width:980px;margin:auto;padding:42px max(4vw,20px) 72px}
+.guide-head{display:flex;justify-content:space-between;align-items:flex-start;gap:20px;flex-wrap:wrap;margin-bottom:24px}
+.eyebrow{font:10px 'DM Mono';letter-spacing:.14em;color:#5caaa8}
+h1{font:800 clamp(28px,4vw,40px)/1.15 Manrope;color:var(--navy);margin:8px 0}
+.lead{max-width:680px;color:var(--muted);font-size:13px;line-height:1.7}
+.back-link,.copy-link{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:6px;padding:10px 13px;background:#fff;color:var(--blue);font:700 11px 'DM Sans';text-decoration:none}
+.guide-card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:24px;margin:18px 0}
+.guide-card h2{font:700 17px Manrope;color:var(--navy);margin:0 0 8px}
+.steps{list-style:none;padding:0;margin:22px 0 0;counter-reset:step;display:grid;gap:0}
+.steps li{counter-increment:step;position:relative;padding:0 0 24px 48px;border-left:1px solid #d8e3e4;margin-left:15px}
+.steps li:last-child{border-left-color:transparent;padding-bottom:0}
+.steps li:before{content:counter(step);position:absolute;left:-16px;top:0;width:31px;height:31px;border-radius:50%;display:grid;place-items:center;background:#eaf3f2;color:#236f73;font:700 12px 'DM Mono'}
+.steps strong{display:block;color:var(--navy);font:700 14px Manrope;margin:3px 0 7px}
+.steps p{font-size:12px;line-height:1.7;color:#536873;margin:5px 0}
+.path,.command{display:flex;align-items:center;justify-content:space-between;gap:12px;background:#f1f4f4;border:1px solid #e4ebeb;border-radius:8px;padding:12px 14px;margin:9px 0;min-width:0}
+.path code,.command code{font:12px 'DM Mono';color:#243d4b;overflow-wrap:anywhere}
+.command{background:#172f3d;border-color:#172f3d}
+.command code{color:#fff}
+.copy{flex:none;border:1px solid #cbd9da;background:#fff;color:#315e68;border-radius:5px;padding:7px 9px;font:700 10px 'DM Sans';cursor:pointer}
+.command .copy{border-color:#607985;background:#284554;color:#fff}
+.hint{background:#f2f6f5;border-left:3px solid #6eb8b6;padding:12px 14px;color:#536a72;font-size:11px;line-height:1.65;margin-top:12px}
+.warning{background:#fff8eb;border-left:3px solid #d4a24b;padding:13px 15px;color:#705a32;font-size:11px;line-height:1.7;margin-top:18px}
+@media(max-width:650px){.guide-card{padding:17px}.path,.command{align-items:flex-start}.path code,.command code{font-size:10px}}
+</style>
+</head>
+<body>
+<header class="topbar"><a class="brand" href="index.html"><span class="brand-mark">PN</span><span><strong>Pesquisa de Atas</strong><small>Plataforma de consulta e inteligência</small></span></a><nav><a href="index.html">Início</a><a href="oportunidades.html">Oportunidades</a><a href="pdc.html">PDC</a><a href="https://pncp.gov.br/" target="_blank" rel="noopener">Portal PNCP ↗</a></nav></header>
+<main class="guide-shell">
+<div class="guide-head"><div><div class="eyebrow">ROTINA OPERACIONAL</div><h1>Como atualizar as oportunidades</h1><p class="lead">Use esta página quando quiser atualizar a base de atas e publicar os resultados no painel. A coleta e o processamento acontecem no seu computador; o GitHub recebe somente o arquivo final validado.</p></div><a class="back-link" href="oportunidades.html">← Voltar ao painel</a></div>
+<section class="guide-card">
+<h2>Procedimento de atualização</h2>
+<p class="lead">Siga as etapas na ordem. Os comandos devem ser executados no PowerShell, dentro da pasta do projeto indicada abaixo.</p>
+<ol class="steps">
+<li><strong>Atualizar o código do projeto</strong><p>Abra o GitHub Desktop. Selecione o repositório <b>Mapa</b> e a branch <b>main</b>. Clique em <b>Fetch origin</b>. Se houver atualização remota, clique em <b>Pull origin</b> e aguarde concluir.</p></li>
+<li><strong>Abrir o PowerShell na pasta correta</strong><p>Entre na pasta <b>pesquisa-atas-pncp</b>, que contém as pastas <code>scripts</code>, <code>dados</code> e o arquivo <code>oportunidades.html</code>. No Explorador de Arquivos, clique na barra de endereço, digite <code>powershell</code> e pressione Enter.</p><div class="path"><code>I:\Meu Drive\GitHub\Mapa\pesquisa-atas-pncp</code><button class="copy" data-copy="I:\Meu Drive\GitHub\Mapa\pesquisa-atas-pncp">Copiar pasta</button></div><p>Se o projeto estiver em outro local, use o caminho equivalente da sua cópia local.</p></li>
+<li><strong>Executar a atualização e o processamento</strong><p>Copie e execute o comando abaixo. Ele usa o checkpoint local para fazer a coleta incremental, processa os dados e valida o resultado.</p><div class="command"><code>python scripts/executar_pipeline.py</code><button class="copy" data-copy="python scripts/executar_pipeline.py">Copiar</button></div><div class="hint">Aguarde até aparecer <b>PIPELINE CONCLUÍDO E VALIDADO</b> e <code>"status": "sucesso"</code>.</div></li>
+<li><strong>Conferir o resultado antes de publicar</strong><p>Se o comando anterior terminar com erro, pare aqui. Não execute o próximo comando. Verifique a mensagem e resolva a falha antes de continuar.</p></li>
+<li><strong>Preparar o arquivo final para publicação</strong><p>Somente depois do pipeline terminar com sucesso, execute:</p><div class="command"><code>python scripts/publicar_resultado.py</code><button class="copy" data-copy="python scripts/publicar_resultado.py">Copiar</button></div><p>O programa valida o resultado e prepara <code>publicacao/atas_priorizadas.json</code>. Ele não envia o arquivo automaticamente ao GitHub.</p></li>
+<li><strong>Revisar e enviar pelo GitHub Desktop</strong><p>Abra o GitHub Desktop. Em <b>Changes</b>, confira se a única alteração de dados é <code>pesquisa-atas-pncp/publicacao/atas_priorizadas.json</code>. Não inclua arquivos da pasta <code>dados</code> nem outros arquivos locais. Se estiver correto, escreva uma mensagem como <i>Atualiza oportunidades priorizadas do PNCP</i>, clique em <b>Commit to main</b> e depois em <b>Push origin</b>.</p></li>
+<li><strong>Conferir o painel publicado</strong><p>Abra <a href="oportunidades.html">Oportunidades</a> e pressione <b>Ctrl + F5</b>. Confira a quantidade de atas e a data/hora da última atualização no quadro “Resultado publicado”.</p></li>
+</ol>
+<div class="warning"><b>Regra de segurança:</b> não apague nem substitua manualmente os arquivos da pasta <code>dados</code>. Se houver falha em qualquer etapa, interrompa o procedimento e preserve os arquivos existentes. Só publique depois da validação local.</div>
+</section>
+</main>
+<script>
+document.querySelectorAll('[data-copy]').forEach(button=>button.addEventListener('click',async()=>{const value=button.dataset.copy;try{await navigator.clipboard.writeText(value);button.textContent='Copiado';setTimeout(()=>button.textContent=button.dataset.copy.startsWith('python ')?'Copiar':'Copiar pasta',1400)}catch(e){button.textContent='Selecione e copie'}}));
+</script>
+</body></html>

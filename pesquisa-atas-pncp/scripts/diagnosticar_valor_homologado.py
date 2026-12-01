@@ -35,7 +35,7 @@ BASE = "https://pncp.gov.br/api/pncp"
 TIMEOUT = (15, 60)
 INTERVALO = 0.5
 PADRAO = re.compile(
-    r"^(?P<cnpj>\\d{14})-1-(?P<sequencial>\\d{1,6})/(?P<ano>\\d{4})$"
+    r"^(?P<cnpj>\d{14})-1-(?P<sequencial>\d{1,6})/(?P<ano>\d{4})$"
 )
 
 

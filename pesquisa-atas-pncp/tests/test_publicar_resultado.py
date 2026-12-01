@@ -84,7 +84,7 @@ class PublicacaoLocalTests(unittest.TestCase):
         resultado = publicador.validar_publicacao()
         publicador.gravar_atomico(
             publicador.DESTINO,
-            json.dumps(resultado, ensure_ascii=False) + "\\n",
+            json.dumps(resultado, ensure_ascii=False) + "\n",
         )
         publicado = json.loads(publicador.DESTINO.read_text(encoding="utf-8"))
         self.assertEqual(publicado["resultados"][0]["numeroControlePNCPAta"], "ata-1")

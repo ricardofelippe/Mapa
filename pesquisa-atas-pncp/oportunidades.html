@@ -164,9 +164,10 @@ let parsed=null;try{parsed=new URL(url);}catch{}
 if(!parsed||!(parsed.protocol==="https:"||parsed.protocol==="http:"))return null;
 const titulo=String(d.titulo||d.tipoDocumentoNome||"Documento oficial");
 const tipo=String(d.tipoDocumentoNome||"");
+const ehAta=Number(d.tipoDocumentoId)===11||/ata de registro de precos/i.test(titulo+" "+tipo);
 const pdf=/\\.pdf(?:$|[?#])/i.test(parsed.pathname+parsed.search)||/pdf/i.test(titulo+" "+tipo);
-if(!pdf)return null;
-return {url,titulo,tipo,ata:/\\bata\\b/i.test(titulo+" "+tipo),sequencial:d.sequencialDocumento};
+if(!pdf&&!ehAta)return null;
+return {url,titulo,tipo,ata:ehAta||/\\bata\\b/i.test(titulo+" "+tipo),sequencial:d.sequencialDocumento};
 }).filter(Boolean);
 const especificos=validos.filter(d=>d.ata);
 const escolhidos=especificos.length?especificos:validos;

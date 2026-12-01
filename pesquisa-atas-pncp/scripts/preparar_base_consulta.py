@@ -66,13 +66,19 @@ def criar_indice_orgaos(cadastro: dict[str, Any]) -> dict[str, dict[str, Any]]:
             raise ValueError(f"Lista de unidades inválida para {cnpj}.")
 
         codigos: set[str] = set()
-        for unidade in unidades:
-            if not isinstance(unidade, dict):
-                raise ValueError(f"Unidade inválida no cadastro do CNPJ {cnpj}.")
-            codigo = unidade.get("codigoUnidade")
-            if not isinstance(codigo, str) or not codigo.strip():
-                raise ValueError(f"Unidade sem codigoUnidade válido no CNPJ {cnpj}.")
-            codigos.add(codigo.strip())
+        # A identificação por codigoUnidade é exigida somente para órgãos
+        # federais, que são o único universo elegível para oportunidades.
+        # Unidades de outras esferas podem ter código ausente no cadastro PNCP.
+        if esfera == "F":
+            for unidade in unidades:
+                if not isinstance(unidade, dict):
+                    raise ValueError(f"Unidade inválida no cadastro do CNPJ {cnpj}.")
+                codigo = unidade.get("codigoUnidade")
+                if not isinstance(codigo, str) or not codigo.strip():
+                    raise ValueError(
+                        f"Unidade federal sem codigoUnidade válido no CNPJ {cnpj}."
+                    )
+                codigos.add(codigo.strip())
 
         indice[cnpj] = {
             "esferaId": esfera,

@@ -33,6 +33,8 @@ TIMEOUT = (15, 75)
 TENTATIVAS = 3
 SOBREPOSICAO_DIAS = 3
 INTERVALO_PAGINAS_SEGUNDOS = 0.15
+TENTATIVAS_COLETA_PAGINADA = 3
+INTERVALO_REINICIO_COLETA_SEGUNDOS = 5
 
 PASTA_PROJETO = Path(__file__).resolve().parents[1]
 PASTA_DADOS = PASTA_PROJETO / "dados"
@@ -111,7 +113,11 @@ def requisitar_pagina(
     raise ultimo_erro
 
 
-def coletar_intervalo(
+class MetadadosPaginacaoAlterados(ValueError):
+    """Sinaliza que a consulta mudou durante a leitura das páginas."""
+
+
+def _coletar_intervalo_uma_tentativa(
     data_inicial: str, data_final: str
 ) -> tuple[list[dict[str, Any]], dict[str, Any]]:
     print(f"\nConsulta PNCP: {data_inicial} a {data_final}")
@@ -147,9 +153,9 @@ def coletar_intervalo(
             payload.get("totalPaginas") != total_paginas
             or payload.get("totalRegistros") != total_registros
         ):
-            raise ValueError(
+            raise MetadadosPaginacaoAlterados(
                 "Os metadados de paginação mudaram durante a coleta. "
-                "Nenhum arquivo anterior será substituído."
+                "A leitura desta tentativa será descartada e reiniciada desde a página 1."
             )
 
         lote = payload["data"]
@@ -196,6 +202,37 @@ def coletar_intervalo(
         "idsUnicosRecebidos": len(set(ids_por_pagina)),
         "duplicidadesNaResposta": len(duplicados),
     }
+
+
+def coletar_intervalo(
+    data_inicial: str, data_final: str
+) -> tuple[list[dict[str, Any]], dict[str, Any]]:
+    """Reinicia a consulta inteira se o conjunto paginado mudar durante a leitura.
+
+    Não combina páginas obtidas de fotografias diferentes da API. Se as três
+    tentativas observarem mudanças, falha sem tocar nos arquivos persistidos.
+    """
+    for tentativa in range(1, TENTATIVAS_COLETA_PAGINADA + 1):
+        try:
+            registros, auditoria = _coletar_intervalo_uma_tentativa(
+                data_inicial, data_final
+            )
+            auditoria["tentativasColetaPaginada"] = tentativa
+            return registros, auditoria
+        except MetadadosPaginacaoAlterados as exc:
+            if tentativa >= TENTATIVAS_COLETA_PAGINADA:
+                raise ValueError(
+                    f"{exc} A consulta mudou em {tentativa} tentativas; "
+                    "nenhum arquivo anterior será substituído."
+                ) from exc
+            espera = INTERVALO_REINICIO_COLETA_SEGUNDOS * tentativa
+            print(
+                f"{exc} Nova leitura integral em {espera}s "
+                f"(tentativa {tentativa + 1}/{TENTATIVAS_COLETA_PAGINADA}).",
+                flush=True,
+            )
+            time.sleep(espera)
+    raise AssertionError("Fluxo de tentativas da coleta terminou inesperadamente.")
 
 
 def chave_atualizacao(registro: dict[str, Any]) -> tuple[str, str]:

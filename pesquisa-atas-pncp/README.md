@@ -4,12 +4,12 @@ Projeto independente hospedado em subdiretório do repositório `ricardofelippe/
 
 ## Estrutura
 - `index.html`: página inicial.
-- `oportunidades.html`: painel de triagem, filtros e ordenação; carrega localmente `dados/atas_priorizadas.json`. Permite selecionar atas individualmente ou entre resultados filtrados, gerar prévia editável de e-mail e copiar texto com identificação, objeto, vigência, validade, adesão e link oficial.
+- `oportunidades.html`: painel de triagem, filtros e ordenação; carrega automaticamente `publicacao/atas_priorizadas.json`. Permite selecionar atas individualmente ou entre resultados filtrados, gerar prévia editável de e-mail e copiar texto com identificação, objeto, vigência, validade, adesão e link oficial.
 - `pdc.html`: Plano de Continuidade (documento mestre).
 - `assets/style.css`: identidade visual.
 - `docs/`: documentação técnica e versões PDF do PDC.
 - `scripts/`: scripts Python da coleta, preparação, filtragem, identificação de grupos, consulta individual e priorização.
-- `scripts/executar_pipeline.py`: coordenador da cadeia completa; interrompe em caso de erro e valida se todas as atas identificadas foram consultadas antes da priorização.
+- `scripts/executar_pipeline.py`: coordenador local da cadeia completa; interrompe em caso de erro e valida se todas as atas identificadas foram consultadas antes da priorização.\n- `scripts/publicar_resultado.py`: valida o relatório de sucesso e o JSON priorizado e prepara atomicamente o arquivo final em `publicacao/atas_priorizadas.json`.
 - `dados/`: dados operacionais e resultados locais; permanece excluída do Git pelo `.gitignore`.
 - `.github/workflows/`: automação GitHub Actions (ainda não ativada; depende da definição de persistência segura dos dados operacionais).
 
@@ -19,9 +19,20 @@ A publicação prevista é pelo GitHub Pages do repositório Mapa, mantendo o pr
 ## Princípios
 1. API oficial do PNCP como fonte primária.
 2. Python para coleta e tratamento.
-3. Atualização semanal por GitHub Actions, após validação.
-4. JSON como armazenamento inicial, sem banco de dados até justificativa técnica.
-5. Preservar histórico, separar dados brutos dos normalizados e evitar duplicidades.
-6. Nunca substituir o último conjunto válido por uma coleta incompleta ou malsucedida.
+3. Coleta e processamento executados localmente; publicação do resultado final pelo GitHub Desktop.
+4. JSON como armazenamento inicial, sem banco de dados até justificativa técnica.\n5. O painel consome automaticamente o último JSON enviado à pasta `publicacao/`.
+6. Preservar histórico, separar dados brutos dos normalizados e evitar duplicidades.
+7. Nunca substituir o último conjunto válido por uma coleta incompleta ou malsucedida.
 
 Consulte `pdc.html` para decisões, estado, pendências e procedimentos de continuidade.
+
+
+## Fluxo operacional vigente — arquitetura local
+
+1. Abra o PowerShell na pasta `pesquisa-atas-pncp`.
+2. Na primeira coleta, execute `python scripts/executar_pipeline.py --data-inicial AAAAMMDD`; nas seguintes, execute `python scripts/executar_pipeline.py`.
+3. Só depois de o pipeline terminar com `status: sucesso`, execute `python scripts/publicar_resultado.py`.
+4. Abra o GitHub Desktop, revise a alteração em `publicacao/atas_priorizadas.json`, faça commit e push para `main`.
+5. O painel publicado carrega automaticamente o JSON final.
+
+Se qualquer etapa do pipeline falhar, não execute o publicador. Os arquivos de trabalho permanecem em `dados/` no computador e o último resultado publicado no GitHub não é substituído.

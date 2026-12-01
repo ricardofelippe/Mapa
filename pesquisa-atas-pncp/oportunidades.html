@@ -22,7 +22,7 @@
 <header class="topbar"><a class="brand" href="index.html"><span class="brand-mark">PN</span><span><strong>Pesquisa de Atas</strong><small>Plataforma de consulta e inteligência</small></span></a><nav><a href="index.html">Início</a><a class="active" href="oportunidades.html">Oportunidades</a><a href="pdc.html">PDC</a><a href="https://pncp.gov.br/" target="_blank" rel="noopener">Portal PNCP ↗</a></nav></header>
 <main class="app-shell">
 <div class="app-head"><div><div class="eyebrow">PAINEL DE TRIAGEM · VERSÃO INICIAL</div><h1>Oportunidades de adesão</h1><p>Atas organizadas por compatibilidade temática, possibilidade de adesão e prazo de vigência. A prioridade é uma triagem para orientar a análise, não uma probabilidade de sucesso.</p></div></div>
-<section class="load-panel"><div><strong>Carregar resultado da pesquisa</strong><small>Selecione o arquivo <code>atas_priorizadas.json</code> gerado pelo classificador.</small><div class="privacy">O arquivo é processado somente neste navegador; não é enviado a um servidor.</div><div id="loadStatus" class="doc-status" role="status">Aguardando seleção do arquivo.</div></div><div class="file-control"><input id="jsonFile" type="file" accept=".json,application/json" onchange="window.carregarAtasSelecionadas(this.files)"></div></section>
+<section class="load-panel"><div><strong>Resultado publicado</strong><small>O painel carrega automaticamente o último arquivo validado enviado ao GitHub.</small><div class="privacy">A coleta e a classificação são executadas localmente. O GitHub recebe somente o resultado final.</div><div id="loadStatus" class="doc-status" role="status">Carregando resultado publicado…</div></div></section>
 <div class="notice">A validade e os dias restantes são conferidos com base na data de consulta gravada no arquivo. Antes de iniciar qualquer procedimento, confirme novamente a situação e as condições diretamente no PNCP e no órgão gerenciador. Quantidade registrada só será exibida quando houver informação expressa.</div>
 <section class="stats" aria-live="polite">
 <div class="stat"><span>Atas carregadas</span><strong id="sTotal">—</strong><small>Registros únicos</small></div>
@@ -51,29 +51,25 @@ let idsSelecionados=new Set();
 let linhasVisiveis=[];
 window.addEventListener("error",e=>{const s=$("loadStatus");if(s)s.textContent="Erro de JavaScript na página: "+(e.message||"verifique o console do navegador");});
 window.addEventListener("unhandledrejection",e=>{const s=$("loadStatus");if(s)s.textContent="Erro ao processar: "+String(e.reason&&e.reason.message||e.reason||"falha inesperada");});
-window.carregarAtasSelecionadas=function(files){
-const f=files&&files[0];if(!f)return;
+async function carregarResultadoPublicado(){
 const status=$("loadStatus");
-status.textContent="Arquivo selecionado: "+f.name+" ("+f.size+" bytes). Lendo…";
-const reader=new FileReader();
-reader.onload=function(){
 try{
-const doc=JSON.parse(String(reader.result||""));
+const resposta=await fetch("publicacao/atas_priorizadas.json?atualizacao="+Date.now(),{cache:"no-store",headers:{Accept:"application/json"}});
+if(!resposta.ok)throw new Error("Ainda não há resultado publicado (HTTP "+resposta.status+").");
+const doc=await resposta.json();
 const lista=Array.isArray(doc)?doc:(doc&&Array.isArray(doc.resultados)?doc.resultados:(doc&&Array.isArray(doc.atas)?doc.atas:null));
-if(!lista)throw new Error("O JSON foi lido, mas não contém a lista 'resultados'.");
-if(lista.length&&(!lista[0]||typeof lista[0]!=="object"))throw new Error("A lista do JSON contém registros inválidos.");
+if(!lista)throw new Error("O arquivo publicado não contém a lista 'resultados'.");
+if(!lista.length)throw new Error("O arquivo publicado não contém atas.");
+if(lista.some(x=>!x||typeof x!=="object"))throw new Error("O arquivo publicado contém registros inválidos.");
 atas=lista;idsSelecionados.clear();updateStats();render();
-status.textContent="SUCESSO: "+f.name+" carregado — "+atas.length+" atas.";
+status.textContent="SUCESSO: "+atas.length+" atas carregadas do resultado publicado.";
 }catch(err){
 atas=[];updateStats();
 $("cards").innerHTML='<div class="empty">'+safe(err.message||String(err))+'</div>';
-$("resultCount").textContent="Falha ao carregar";
-status.textContent="ERRO: "+(err.message||String(err));
+$("resultCount").textContent="Resultado indisponível";
+status.textContent="Não foi possível carregar o resultado: "+(err.message||String(err));
 }
-};
-reader.onerror=function(){status.textContent="ERRO: o navegador não conseguiu ler o arquivo."};
-reader.readAsText(f,"UTF-8");
-};
+}
 
 const grupos=["Gerenciamento de frotas","Combustíveis","Aquisição de veículos","Informática","Mobiliário","Material de expediente"];
 grupos.forEach(g=>{const o=document.createElement("option");o.value=g;o.textContent=g;$("grupo").append(o)});
@@ -182,6 +178,7 @@ $("mailStatus").textContent="Texto copiado. Cole-o no corpo da mensagem do seu e
 }catch(err){$("mailStatus").textContent="Não foi possível copiar automaticamente. Selecione o texto e copie manualmente.";}
 });
 atualizarContadorSelecao();
+carregarResultadoPublicado();
 $("cards").addEventListener("click",async e=>{
 const btn=e.target.closest(".doc-load");if(!btn)return;
 const id=btn.dataset.docs,ep=pncpEndpoints({numeroControlePNCPAta:id});if(!ep)return;

@@ -42,13 +42,31 @@ class ColetaPaginadaTests(unittest.TestCase):
         self.assertEqual(executar.call_count, 2)
         dormir.assert_called_once_with(coletor.INTERVALO_REINICIO_COLETA_SEGUNDOS)
 
-    def test_coleta_falha_apos_limite_sem_terceira_leitura(self) -> None:
+    def test_coleta_subdivide_intervalo_instavel(self) -> None:
+        falha = coletor.MetadadosPaginacaoAlterados("mudou")
+        sucesso_a = ([{"numeroControlePNCPAta": "ata-a"}], {"paginasRecebidas": 1})
+        sucesso_b = ([{"numeroControlePNCPAta": "ata-b"}], {"paginasRecebidas": 1})
+        with patch.object(
+            coletor,
+            "_coletar_intervalo_uma_tentativa",
+            side_effect=[falha, falha, falha, sucesso_a, sucesso_b],
+        ) as executar, patch.object(coletor.time, "sleep"):
+            registros, auditoria = coletor.coletar_intervalo("20261125", "20261126")
+
+        self.assertEqual([r["numeroControlePNCPAta"] for r in registros], ["ata-a", "ata-b"])
+        self.assertEqual(auditoria["intervalosSubdivididos"], 1)
+        self.assertEqual(auditoria["intervalosConsultados"], 2)
+        self.assertEqual(executar.call_count, 5)
+        self.assertEqual(executar.call_args_list[3].args, ("20261125", "20261125"))
+        self.assertEqual(executar.call_args_list[4].args, ("20261126", "20261126"))
+
+    def test_coleta_falha_apos_limite_em_intervalo_de_um_dia(self) -> None:
         falha = coletor.MetadadosPaginacaoAlterados("mudou")
         with patch.object(
             coletor, "_coletar_intervalo_uma_tentativa", side_effect=[falha, falha, falha]
         ) as executar, patch.object(coletor.time, "sleep"):
             with self.assertRaisesRegex(ValueError, "nenhum arquivo anterior será substituído"):
-                coletor.coletar_intervalo("20261125", "20261201")
+                coletor.coletar_intervalo("20261125", "20261125")
 
         self.assertEqual(executar.call_count, coletor.TENTATIVAS_COLETA_PAGINADA)
 

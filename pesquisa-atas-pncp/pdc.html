@@ -1501,7 +1501,7 @@
 <li>Descrição e unidade: contagem de valores presentes, ausentes, nulos ou inválidos.</li>
 <li>Quantidade: contagem de valores positivos, zero, negativos, ausentes, nulos ou inválidos.</li>
 <li>Valor estimado e valor total: contagem de valores positivos, zero, negativos, ausentes, nulos ou inválidos, mantendo os campos separados.</li>
-<li>Orçamento sigiloso: contagem de verdadeiro, falso, ausente, nulo ou inválido. Quando o indicador é verdadeiro, o conteúdo dos campos de valor não é examinado; apenas se conta que há valor protegido.</li>
+<li>Orçamento sigiloso: contagem de verdadeiro, falso, ausente, nulo ou inválido. Quando o indicador é verdadeiro, o conteúdo dos campos de valor não é examinado; o relatório registra somente se cada chave de valor está presente ou ausente, sem revelar o conteúdo.</li>
 <li>O relatório é agregado: não exporta identificadores de compras/atas, descrições de itens nem valores individuais.</li>
 </ul>
 <h3>72.3. Como executar localmente</h3>
@@ -1520,8 +1520,8 @@
 <li>Não foi gerado JSON funcional para o painel nem alterados cards ou e-mail. A próxima decisão depende do relatório local produzido com a base real.</li>
 <li>Valores ausentes nunca são convertidos em zero; valores protegidos por sigilo não são analisados nem expostos.</li>
 </ul>
-<p><strong>Implementação:</strong> script e testes gravados diretamente na branch <code>main</code>. Commit do script: <code>1eaa8a1c97d8b83fde12e0dfc9c52d03978ee1fd</code>; commit dos testes: <code>bce6b5c376bbc703bcaff31aaf1897217b27f078</code>. A correção subsequente para separar campos ausentes, nulos e inválidos foi gravada no commit <code>1eaa8a1c97d8b83fde12e0dfc9c52d03978ee1fd</code>.</p>
-<p><strong>CI:</strong> workflow “Validar pipeline PNCP”, execução <code>47119507759</code> (run nº 25), associado ao commit <code>1eaa8a1c97d8b83fde12e0dfc9c52d03978ee1fd</code>, concluiu com <strong>success</strong>.</p>
+<p><strong>Implementação:</strong> script e testes gravados diretamente na branch <code>main</code>. Commit do script: <code>d4e5bafe2c2a51161f31fd9f1b66bf12e331dc74</code>; commit dos testes: <code>b0f92ee1bcd2c973d4500a19a733695a0a817f1b</code>. As correções distinguem campos ausentes, nulos e inválidos e contabilizam a presença de chaves de valores sob sigilo sem examinar os valores.</p>
+<p><strong>CI:</strong> workflow “Validar pipeline PNCP”, execução <code>47120080460</code> (run nº 28), associado ao commit <code>d4e5bafe2c2a51161f31fd9f1b66bf12e331dc74</code>, concluiu com <strong>success</strong>.</p>
 <p><strong>Estado:</strong> implementação versionada e CI aprovado; execução local com os arquivos operacionais ainda pendente. Não iniciar integração ao painel/e-mail antes de revisar o diagnóstico real.</p></section>
 <section class="pdc-section" id="historico"><h2>16. Histórico de versões</h2><table class="history"><thead><tr><th>VERSÃO</th><th>DATA</th><th>ALTERAÇÃO</th><th>ESTADO</th></tr></thead><tbody>
 <tr><td>5.73</td><td>03/12/2026</td><td>Implementa auditoria local do vínculo compra–ata e da qualidade dos campos da síntese; adiciona testes e confirma CI.</td><td>Execução local pendente</td></tr>

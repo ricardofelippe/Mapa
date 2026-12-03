@@ -10,7 +10,6 @@ from __future__ import annotations
 
 import argparse
 import json
-import math
 import sys
 from collections import Counter
 from datetime import datetime
@@ -91,13 +90,19 @@ def classificar_valor(valor: Any) -> str:
     return "positivo"
 
 
-def campo_texto(valor: Any) -> str:
-    return "presente" if isinstance(valor, str) and bool(valor.strip()) else (
-        "nulo" if valor is None else "ausente_ou_invalido"
-    )
+def campo_texto(item: dict[str, Any], campo: str) -> str:
+    if campo not in item:
+        return "ausente"
+    valor = item[campo]
+    if valor is None:
+        return "nulo"
+    return "presente" if isinstance(valor, str) and bool(valor.strip()) else "invalido"
 
 
-def campo_quantidade(valor: Any) -> str:
+def campo_quantidade(item: dict[str, Any]) -> str:
+    if "quantidade" not in item:
+        return "ausente"
+    valor = item["quantidade"]
     if valor is None:
         return "nulo"
     if isinstance(valor, bool):

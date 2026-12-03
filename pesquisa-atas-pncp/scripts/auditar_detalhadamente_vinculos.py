@@ -25,7 +25,11 @@ SAIDA_PADRAO = ROOT / "dados" / "auditoria_detalhada_vinculos.json"
 
 def normalizar_chave(valor: Any) -> str:
     """Normaliza apenas espaços externos; não altera zeros ou pontuação."""
-    return valor.strip() if isinstance(valor, str) else ""
+    if isinstance(valor, str):
+        return valor.strip()
+    if isinstance(valor, (int, float)) and not isinstance(valor, bool):
+        return str(valor)
+    return ""
 
 
 def iterar_contratacoes(caminho: Path) -> Iterator[dict[str, Any]]:

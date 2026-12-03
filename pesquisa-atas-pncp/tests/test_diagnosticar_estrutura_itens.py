@@ -1,4 +1,5 @@
 """Testes do diagnóstico estrutural da base de itens."""
+# A dependência ijson é instalada pelo requirements.txt antes da suíte no CI.
 import json
 import tempfile
 import unittest

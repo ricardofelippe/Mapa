@@ -151,7 +151,9 @@ def auditar(arquivo_atas: Path, arquivo_itens: Path) -> dict[str, Any]:
         nome: Counter() for nome in CAMPOS_SINTESE
     }
     sigilo: Counter[str] = Counter()
-    valores_sigilosos: dict[str, Counter[str]] = {\n        "valorUnitarioEstimado": Counter(), "valorTotal": Counter()\n    }
+    valores_sigilosos: dict[str, Counter[str]] = {
+        "valorUnitarioEstimado": Counter(), "valorTotal": Counter()
+    }
 
     for contrato in iterar_contratacoes(arquivo_itens):
         chave = contrato.get("numeroControlePNCPCompra")

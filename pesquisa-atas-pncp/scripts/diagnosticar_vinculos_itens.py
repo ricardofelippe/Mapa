@@ -156,8 +156,9 @@ def auditar(arquivo_atas: Path, arquivo_itens: Path) -> dict[str, Any]:
     for contrato in iterar_contratacoes(arquivo_itens):
         chave = contrato.get("numeroControlePNCPCompra")
         chave = chave.strip() if isinstance(chave, str) else ""
+        status_contratacao[str(contrato.get("statusConsulta", "não informado"))] += 1
         if not chave:
-            itens_sem_chave_compra += 0
+            pass
         else:
             if chave in compras_vistas:
                 compras_duplicadas_na_coleta.add(chave)
@@ -169,7 +170,6 @@ def auditar(arquivo_atas: Path, arquivo_itens: Path) -> dict[str, Any]:
                 compras_com_ata.add(chave)
             else:
                 compras_com_multiplas_atas.add(chave)
-            status_contratacao[str(contrato.get("statusConsulta", "não informado"))] += 1
 
         itens = contrato.get("itens")
         if not isinstance(itens, list):
@@ -186,16 +186,18 @@ def auditar(arquivo_atas: Path, arquivo_itens: Path) -> dict[str, Any]:
                 itens_com_compra_sem_ata += 1
 
             for campo in ("descricao", "unidadeMedida"):
-                campos[campo][campo_texto(item.get(campo))] += 1
-            campos["quantidade"][campo_quantidade(item.get("quantidade"))] += 1
+                campos[campo][campo_texto(item, campo)] += 1
+            campos["quantidade"][campo_quantidade(item)] += 1
 
             sigilo_valor = item.get("orcamentoSigiloso")
-            if sigilo_valor is True:
+            if "orcamentoSigiloso" not in item:
+                sigilo["ausente"] += 1
+            elif sigilo_valor is True:
                 sigilo["sigiloso"] += 1
             elif sigilo_valor is False:
                 sigilo["nao_sigiloso"] += 1
             elif sigilo_valor is None:
-                sigilo["ausente_ou_nulo"] += 1
+                sigilo["nulo"] += 1
             else:
                 sigilo["invalido"] += 1
 

@@ -1568,7 +1568,7 @@
 <ul>
 <li><code>scripts/auditar_detalhadamente_vinculos.py</code>: leitura do cadastro de atas e da base de itens; agrupamento por chave de compra; contagem de registros de ata, identificadores distintos, repetições, variações de espaços externos e duplicidade de compras na base de itens.</li>
 <li><code>tests/test_auditar_detalhadamente_vinculos.py</code>: testes para distinguir quantidade de registros e atas distintas, detectar repetição de identificador e validar a unicidade de <code>numeroItem</code>.</li>
-<li>A execução usa <code>ijson</code> para percorrer a base de itens em streaming. As bases de origem são somente lidas.</li>
+<li>A execução usa <code>ijson</code> para percorrer a base de itens em streaming. A chave <code>numeroItem</code> aceita valores numéricos ou textuais, sem tratar booleanos como identificadores. As bases de origem são somente lidas.</li>
 </ul>
 <h3>74.2. Conteúdo do relatório local</h3>
 <ul>
@@ -1595,7 +1595,7 @@
 <li>Não gerar JSON funcional nem alterar cards, painel ou e-mail nesta etapa. Os 875 casos múltiplos e os casos sem vínculo permanecem pendentes até regra específica e validada.</li>
 <li>Somente após a leitura do relatório real será decidido se as candidatas com uma única ata podem alimentar uma síntese por ata. A síntese continuará limitada aos três elementos aprovados na seção 71, respeitando o sigilo orçamentário.</li>
 </ul>
-<p><strong>Estado:</strong> script e testes implementados diretamente na branch <code>main</code>; execução com as bases operacionais reais pendente. A auditoria não altera o coletor, as bases, os cartões, o painel ou o e-mail.</p></section>
+<p><strong>Estado:</strong> script e testes implementados diretamente na branch <code>main</code>; teste inicial identificou e corrigiu o tratamento de <code>numeroItem</code> numérico e a expectativa do caso de ata única. A validação final do CI está pendente. A auditoria não altera o coletor, as bases, os cartões, o painel ou o e-mail.</p></section>
 <section class="pdc-section" id="historico"><h2>16. Histórico de versões</h2><table class="history"><thead><tr><th>VERSÃO</th><th>DATA</th><th>ALTERAÇÃO</th><th>ESTADO</th></tr></thead><tbody>
 <tr><td>5.75</td><td>03/12/2026</td><td>Implementa auditoria detalhada da diferença entre registros e atas distintas; validação da chave numeroItem e relatório local privado.</td><td>Execução local pendente</td></tr><tr><td>5.74</td><td>03/12/2026</td><td>Renomeia o documento para Plano de Continuidade e Contexto (PDCC); registra a auditoria real de vínculo e qualidade dos itens.</td><td>Histórico</td></tr>
 <tr><td>5.73</td><td>03/12/2026</td><td>Implementa auditoria local do vínculo compra–ata e da qualidade dos campos da síntese; adiciona testes e confirma CI.</td><td>Histórico</td></tr>

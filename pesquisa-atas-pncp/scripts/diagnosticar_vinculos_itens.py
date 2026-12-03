@@ -151,7 +151,7 @@ def auditar(arquivo_atas: Path, arquivo_itens: Path) -> dict[str, Any]:
         nome: Counter() for nome in CAMPOS_SINTESE
     }
     sigilo: Counter[str] = Counter()
-    valores_sigilosos: Counter[str] = Counter()
+    valores_sigilosos: dict[str, Counter[str]] = {\n        "valorUnitarioEstimado": Counter(), "valorTotal": Counter()\n    }
 
     for contrato in iterar_contratacoes(arquivo_itens):
         chave = contrato.get("numeroControlePNCPCompra")
@@ -205,7 +205,7 @@ def auditar(arquivo_atas: Path, arquivo_itens: Path) -> dict[str, Any]:
                 valor = item.get(campo)
                 if sigilo_valor is True:
                     # Não examina nem classifica conteúdo de valor protegido.
-                    valores_sigilosos[campo] += 1
+                    valores_sigilosos[campo]["presente" if campo in item else "ausente"] += 1
                     continue
                 campos[campo][
                     "ausente" if campo not in item else classificar_valor(valor)
@@ -244,7 +244,7 @@ def auditar(arquivo_atas: Path, arquivo_itens: Path) -> dict[str, Any]:
                 for nome, contagem in campos.items()
             },
             "orcamentoSigiloso": dict(sigilo),
-            "valoresProtegidosNaoAnalisados": dict(valores_sigilosos),
+            "camposValorSobSigilo": {nome: dict(contagem) for nome, contagem in valores_sigilosos.items()},
         },
         "statusConsultaContratacoes": dict(status_contratacao),
     }

@@ -5,9 +5,9 @@ Projeto independente hospedado em subdiretório do repositório `ricardofelippe/
 ## Estrutura
 - `index.html`: página inicial.
 - `oportunidades.html`: painel de triagem, filtros e ordenação; carrega automaticamente `publicacao/atas_priorizadas.json`. Permite selecionar atas individualmente ou entre resultados filtrados, gerar prévia editável de e-mail e copiar texto com identificação, objeto, vigência, validade, adesão e link oficial.
-- `pdc.html`: Plano de Continuidade (documento mestre).
+- `pdcc.html`: Plano de Continuidade e Contexto (PDCC), documento mestre.
 - `assets/style.css`: identidade visual.
-- `docs/`: documentação técnica e versões PDF do PDC.
+- `docs/`: documentação técnica e versões PDF do PDCC.
 - `scripts/`: scripts Python da coleta, preparação, filtragem, identificação de grupos, consulta individual e priorização.
 - `scripts/executar_pipeline.py`: coordenador local da cadeia completa; interrompe em caso de erro e valida se todas as atas identificadas foram consultadas antes da priorização.
 - `scripts/publicar_resultado.py`: valida o relatório de sucesso e o JSON priorizado e prepara atomicamente o arquivo final em `publicacao/atas_priorizadas.json`.
@@ -26,7 +26,7 @@ A publicação prevista é pelo GitHub Pages do repositório Mapa, mantendo o pr
 6. Preservar histórico, separar dados brutos dos normalizados e evitar duplicidades.
 7. Nunca substituir o último conjunto válido por uma coleta incompleta ou malsucedida.
 
-Consulte `pdc.html` para decisões, estado, pendências e procedimentos de continuidade.
+Consulte `pdcc.html` para decisões, estado, pendências e procedimentos de continuidade.
 
 
 ## Fluxo operacional vigente — arquitetura local

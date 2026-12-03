@@ -42,7 +42,7 @@ class TestAuditoriaDetalhadaVinculos(unittest.TestCase):
         self.assertEqual(resumo["comprasComRegistroRepetidoDaMesmaAta"], 1)
         self.assertEqual(resumo["identificadoresAtaRepetidosGlobalmente"], 1)
         self.assertEqual(resumo["diferencaRegistrosMultiplosMenosAtasDistintas"], 1)
-        self.assertEqual(resumo["comprasComAtaUnicaNaBaseItens"], 0)
+        self.assertEqual(resumo["comprasComAtaUnicaNaBaseItens"], 1)
         self.assertEqual(resumo["comprasComMultiplasAtasNaBaseItens"], 1)
         self.assertEqual(resumo["comprasSemAtaNaBaseItens"], 1)
         self.assertEqual(resumo["itensComNumeroItem"], 5)

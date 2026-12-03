@@ -69,7 +69,7 @@ class TestDiagnosticarVinculosItens(unittest.TestCase):
         self.assertEqual(vinculo["contratacoesSemAtaVinculada"], 1)
         self.assertEqual(vinculo["itensComCompraVinculadaAAlgumaAta"], 2)
         self.assertEqual(vinculo["itensComCompraSemAtaVinculada"], 1)
-        self.assertEqual(resultado["itens"]["valoresProtegidosNaoAnalisados"]["valorTotal"], 1)
+        self.assertEqual(resultado["itens"]["camposValorSobSigilo"]["valorTotal"]["presente"], 1)
         self.assertNotIn("999", json.dumps(resultado))
         self.assertNotIn("COMPRA-1", json.dumps(resultado))
 
